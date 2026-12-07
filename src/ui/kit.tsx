@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { LuPhone, LuMail, LuLandmark, LuCreditCard, LuHash, LuGlobe, LuLink, LuServer, LuBuilding2, LuWaypoints, LuFileText, LuShieldAlert } from 'react-icons/lu';
 import type { Dna, EntityType, Severity } from '../engine';
 import { KB } from '../engine';
@@ -22,8 +23,8 @@ export function TypeIcon({ type, size = 15 }: { type: EntityType | 'incident' | 
 }
 export const Sev = ({ s }: { s: Severity }) => <span className={`pill ${s}`}>{s}</span>;
 export const Synthetic = () => <span className="pill demo" title="Synthetic demo record — not real-world intelligence">SYNTHETIC DEMO</span>;
-export function Card({ title, icon, right, children, flat, pad = true, id }: { title?: ReactNode; icon?: ReactNode; right?: ReactNode; children: ReactNode; flat?: boolean; pad?: boolean; id?: string }) {
-  return <section id={id} className={`card${flat ? ' flat' : ''}`}>{title && <div className="card-h">{icon && <span className="ic">{icon}</span>}<h3>{title}</h3><span className="sp" />{right}</div>}{pad ? <div className="card-b">{children}</div> : children}</section>;
+export function Card({ title, icon, right, children, flat, pad = true, id, cls, delay }: { title?: ReactNode; icon?: ReactNode; right?: ReactNode; children: ReactNode; flat?: boolean; pad?: boolean; id?: string; cls?: string; delay?: number }) {
+  return <section id={id} className={`card${flat ? ' flat' : ''}${cls ? ' ' + cls : ''}`} style={delay !== undefined ? ({ '--d': `${delay}ms` } as CSSProperties) : undefined}>{title && <div className="card-h">{icon && <span className="ic">{icon}</span>}<h3>{title}</h3><span className="sp" />{right}</div>}{pad ? <div className="card-b">{children}</div> : children}</section>;
 }
 
 /** Semi-circular threat gauge with the 30/60 severity thresholds marked. */
@@ -73,3 +74,19 @@ export function Bar({ value, max = 100, tone }: { value: number; max?: number; t
 }
 export const fmtDate = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 export const confTone = (c: number) => (c >= 0.8 ? 'red' : c >= 0.5 ? 'amber' : undefined);
+
+/** Counts up from the previously shown value to `value` (eased). Honors prefers-reduced-motion. */
+export function CountUp({ value, ms = 1100, delay = 0 }: { value: number; ms?: number; delay?: number }) {
+  const [n, setN] = useState(0); const from = useRef(0);
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setN(value); from.current = value; return; }
+    let raf = 0; const a = from.current; let t0 = 0; const start = performance.now() + delay;
+    const tick = (t: number) => {
+      if (t < start) { raf = requestAnimationFrame(tick); return; }
+      if (!t0) t0 = t; const k = Math.min(1, (t - t0) / ms); const e = 1 - Math.pow(1 - k, 3);
+      setN(Math.round(a + (value - a) * e)); if (k < 1) raf = requestAnimationFrame(tick); else from.current = value;
+    };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <span data-value={value}>{n}</span>;
+}

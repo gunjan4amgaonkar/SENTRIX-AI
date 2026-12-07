@@ -21,7 +21,7 @@ let step = 0; const ok = m => console.log(`  ✓ ${++step}. ${m}`);
 const sample = id => JSON.parse(fs.readFileSync('shared/samples.json', 'utf8')).find(s => s.id === id).text;
 
 await page.goto(base); await page.waitForSelector('[data-testid="run-demo"]');
-assert.equal(await page.textContent('[data-testid="kpi-evidence-analyzed"]'), '0'); ok('dashboard loads; KPIs are honest zeros before any analysis'); await shot('01-dashboard-empty');
+await page.waitForFunction(() => document.querySelector('[data-testid="kpi-reports-in-case-db"]')?.textContent === '12', null, { timeout: 4000 }); ok('dashboard loads; numbers count up to the synthetic case-DB totals (12 reports) on open'); await shot('01-dashboard-empty');
 
 // --- live demo -------------------------------------------------------------------------------
 await page.click('[data-testid="run-demo"]'); await page.waitForSelector('[data-testid="results"]', { timeout: 8000 });
@@ -91,7 +91,7 @@ await page.click('[data-testid="history-table"] tbody tr:first-child .hist-del')
 // add to case DB -> next analysis matches it
 await page.click('[data-testid="nav-analyze"]'); await page.click('[data-testid="samples"] button:nth-child(5)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await page.waitForTimeout(1000);
 await page.click('[data-testid="add-case"]'); await page.waitForTimeout(300); assert.match(await page.textContent('.toast'), /Added to case database/);
-await page.click('[data-testid="nav-dashboard"]'); await page.waitForTimeout(300); assert.notEqual(await page.textContent('[data-testid="kpi-evidence-analyzed"]'), '0'); await shot('11-dashboard'); ok('add-to-case-DB + dashboard KPIs reflect real analyses');
+await page.click('[data-testid="nav-dashboard"]'); await page.waitForFunction(() => { const v = document.querySelector('[data-testid="kpi-evidence-analyzed"]')?.textContent; return v && v !== '0'; }, null, { timeout: 4000 }); await shot('11-dashboard'); ok('add-to-case-DB + dashboard KPIs reflect real analyses');
 await page.click('[data-testid="nav-settings"]'); await page.waitForTimeout(500); assert.match(await page.textContent('main'), /Level 2/); await shot('12-settings');
 assert.deepEqual(errors, [], errors.join('\n')); ok('no console errors / page errors');
 await browser.close(); srv.close(); console.log('\nUI + security tests passed');

@@ -2,11 +2,11 @@ import { useMemo } from 'react';
 import { LuActivity, LuShieldAlert, LuFingerprint, LuNetwork, LuPlay, LuDatabase, LuTarget, LuCalendar } from 'react-icons/lu';
 import samples from '../../shared/samples.json';
 import { computeClusters, investigatorLeads } from '../engine';
-import { Card, Sev, Synthetic, SEV_COLOR, catLabel, TypeIcon, fmtDate, TYPE_NAME } from './kit';
+import { Card, CountUp, Sev, Synthetic, SEV_COLOR, catLabel, TypeIcon, fmtDate, TYPE_NAME } from './kit';
 import { actions, getDb, useStore } from './store';
 
-function Kpi({ label, value, foot, icon }: { label: string; value: number | string; foot: string; icon: React.ReactNode }) {
-  return <div className="card kpi"><div className="lab">{label}<span className="ic">{icon}</span></div><div className="val" data-testid={`kpi-${label.replace(/\W+/g, '-').toLowerCase()}`}>{value}</div><div className="foot">{foot}</div></div>;
+function Kpi({ label, value, foot, icon, delay }: { label: string; value: number; foot: string; icon: React.ReactNode; delay: number }) {
+  return <div className="card kpi rise" style={{ '--d': `${delay}ms` } as React.CSSProperties}><div className="lab">{label}<span className="ic float">{icon}</span></div><div className="val" data-testid={`kpi-${label.replace(/\W+/g, '-').toLowerCase()}`}><CountUp value={value} delay={delay + 150} /></div><div className="foot">{foot}</div></div>;
 }
 
 export function Dashboard() {
@@ -36,28 +36,35 @@ export function Dashboard() {
         <span className="sp" /><button className="btn primary" onClick={() => actions.demo(demo)} data-testid="run-demo"><LuPlay size={15} /> Run live demo</button>
       </div>
       <div className="grid g4">
-        <Kpi label="Evidence analyzed" value={H.length} foot="this browser · your analyses" icon={<LuActivity size={18} />} />
-        <Kpi label="High-risk detections" value={high} foot={H.length ? `${Math.round((high / H.length) * 100)}% of analyzed evidence` : 'none yet'} icon={<LuShieldAlert size={18} />} />
-        <Kpi label="Identified entities" value={ents} foot="phones, UPI, domains, accounts, orgs…" icon={<LuFingerprint size={18} />} />
-        <Kpi label="Linked incidents" value={linked} foot="distinct case records matched by identifier" icon={<LuNetwork size={18} />} />
+        {H.length ? <>
+          <Kpi label="Evidence analyzed" value={H.length} foot="this browser · your analyses" icon={<LuActivity size={18} />} delay={0} />
+          <Kpi label="High-risk detections" value={high} foot={`${Math.round((high / H.length) * 100)}% of analyzed evidence`} icon={<LuShieldAlert size={18} />} delay={90} />
+          <Kpi label="Identified entities" value={ents} foot="phones, UPI, domains, accounts, orgs…" icon={<LuFingerprint size={18} />} delay={180} />
+          <Kpi label="Linked incidents" value={linked} foot="distinct case records matched by identifier" icon={<LuNetwork size={18} />} delay={270} />
+        </> : <>
+          <Kpi label="Reports in case DB" value={db.length} foot="synthetic demo data" icon={<LuDatabase size={18} />} delay={0} />
+          <Kpi label="High-severity reports" value={sevCount.HIGH} foot="synthetic demo data" icon={<LuShieldAlert size={18} />} delay={90} />
+          <Kpi label="Shared identifiers" value={sharedIds} foot="reused across 2+ reports · synthetic" icon={<LuFingerprint size={18} />} delay={180} />
+          <Kpi label="Campaign clusters" value={clusters.length} foot="linked by Scam DNA · synthetic" icon={<LuNetwork size={18} />} delay={270} />
+        </>}
       </div>
-      {!H.length && <div className="notice" style={{ marginTop: 16 }}><LuPlay size={16} /><div><b>No evidence analyzed yet.</b> The four metrics above are computed from your own analyses and start at zero. Press <b>Run live demo</b> to analyze a sample electricity-disconnection scam end-to-end.</div></div>}
+      {!H.length && <div className="notice rise" style={{ marginTop: 16, '--d': '380ms' } as React.CSSProperties}><LuPlay size={16} /><div><b>Showing the synthetic case database.</b> You haven't analyzed any evidence yet — press <b>Run live demo</b> and these tiles switch to your own analyses.</div></div>}
 
       <div className="grid g-main" style={{ marginTop: 16 }}>
-        <Card title="Case database overview" icon={<LuDatabase size={16} />} right={<Synthetic />}>
+        <Card title="Case database overview" icon={<LuDatabase size={16} />} right={<Synthetic />} cls="rise" delay={420}>
           <div className="row wrap-r" style={{ gap: 26, marginBottom: 14 }}>
-            <div><div className="tag">Reports</div><b style={{ fontSize: 22 }}>{db.length}</b></div>
-            <div><div className="tag">Campaign clusters</div><b style={{ fontSize: 22 }}>{clusters.length}</b></div>
-            <div><div className="tag">Shared identifiers</div><b style={{ fontSize: 22 }}>{sharedIds}</b></div>
+            <div><div className="tag">Reports</div><b style={{ fontSize: 22 }}><CountUp value={db.length} delay={500} /></b></div>
+            <div><div className="tag">Campaign clusters</div><b style={{ fontSize: 22 }}><CountUp value={clusters.length} delay={560} /></b></div>
+            <div><div className="tag">Shared identifiers</div><b style={{ fontSize: 22 }}><CountUp value={sharedIds} delay={620} /></b></div>
             <div><div className="tag">Severity</div><div className="row" style={{ marginTop: 4 }}>{(['HIGH', 'MEDIUM', 'LOW'] as const).map(k => <span key={k} className={`pill ${k}`}>{sevCount[k]} {k}</span>)}</div></div>
           </div>
           <div className="tag" style={{ marginBottom: 6 }}>Incidents by scam category</div>
           <svg viewBox={`0 0 560 ${cats.length * 26 + 4}`} width="100%" role="img" aria-label="Incidents by category">
-            {cats.map(([c, n], i) => <g key={c} transform={`translate(0,${i * 26})`}><text x="0" y="16" fill="#aebbe0" fontSize="12">{catLabel(c).replace(' / Digital Arrest', '')}</text><rect x="230" y="5" width={Math.max(6, (n / maxC) * 290)} height="14" rx="3" fill="url(#bg1)" /><text x={238 + (n / maxC) * 290} y="17" fill="#e7edff" fontSize="12" fontFamily="var(--mono)">{n}</text></g>)}
+            {cats.map(([c, n], i) => <g key={c} transform={`translate(0,${i * 26})`}><text x="0" y="16" fill="#aebbe0" fontSize="12">{catLabel(c).replace(' / Digital Arrest', '')}</text><rect className="grow-x" style={{ animationDelay: `${600 + i * 70}ms` }} x="230" y="5" width={Math.max(6, (n / maxC) * 290)} height="14" rx="3" fill="url(#bg1)" /><text className="fade-in" style={{ animationDelay: `${1000 + i * 70}ms` }} x={238 + (n / maxC) * 290} y="17" fill="#e7edff" fontSize="12" fontFamily="var(--mono)">{n}</text></g>)}
             <defs><linearGradient id="bg1"><stop offset="0" stopColor="#4c8dff" /><stop offset="1" stopColor="#22d3ee" /></linearGradient></defs>
           </svg>
         </Card>
-        <Card title="Top investigator leads" icon={<LuTarget size={16} />} right={<Synthetic />}>
+        <Card title="Top investigator leads" icon={<LuTarget size={16} />} right={<Synthetic />} cls="rise" delay={500}>
           {!leads.length && <div className="dim">No identifier is shared by more than one incident yet.</div>}
           <div className="grid" style={{ gap: 9 }}>
             {leads.slice(0, 5).map(l => (
@@ -72,12 +79,12 @@ export function Dashboard() {
       </div>
 
       <div className="grid g-main" style={{ marginTop: 16 }}>
-        <Card title="Evidence timeline" icon={<LuCalendar size={16} />} right={<Synthetic />}>
+        <Card title="Evidence timeline" icon={<LuCalendar size={16} />} right={<Synthetic />} cls="rise" delay={580}>
           <svg viewBox={`0 0 ${Math.max(520, months.length * 56)} 170`} width="100%" role="img" aria-label="Incidents per month">
-            {months.map(([k, v], i) => { let y = 130; const x = 16 + i * 56; return <g key={k}>{(['HIGH', 'MEDIUM', 'LOW'] as const).map(sv => { const h = (v[sv] / maxM) * 100; y -= h; return h ? <rect key={sv} x={x} y={y} width="34" height={h} rx="2" fill={SEV_COLOR[sv]} opacity=".85" /> : null; })}<text x={x + 17} y="148" fill="#8e9cc0" fontSize="10.5" textAnchor="middle">{k.slice(2)}</text><text x={x + 17} y={128 - ((v.HIGH + v.MEDIUM + v.LOW) / maxM) * 100 - 6} fill="#e7edff" fontSize="11" textAnchor="middle" fontFamily="var(--mono)">{v.HIGH + v.MEDIUM + v.LOW}</text></g>; })}
+            {months.map(([k, v], i) => { let y = 130; const x = 16 + i * 56; return <g key={k}>{(['HIGH', 'MEDIUM', 'LOW'] as const).map(sv => { const h = (v[sv] / maxM) * 100; y -= h; return h ? <rect key={sv} className="grow-y" style={{ animationDelay: `${700 + i * 60}ms` }} x={x} y={y} width="34" height={h} rx="2" fill={SEV_COLOR[sv]} opacity=".85" /> : null; })}<text x={x + 17} y="148" fill="#8e9cc0" fontSize="10.5" textAnchor="middle">{k.slice(2)}</text><text className="fade-in" style={{ animationDelay: `${1100 + i * 60}ms` }} x={x + 17} y={128 - ((v.HIGH + v.MEDIUM + v.LOW) / maxM) * 100 - 6} fill="#e7edff" fontSize="11" textAnchor="middle" fontFamily="var(--mono)">{v.HIGH + v.MEDIUM + v.LOW}</text></g>; })}
           </svg>
         </Card>
-        <Card title="Recent analyses" icon={<LuActivity size={16} />}>
+        <Card title="Recent analyses" icon={<LuActivity size={16} />} cls="rise" delay={660}>
           {!H.length && <div className="dim">Your analyses will appear here.</div>}
           <div className="grid" style={{ gap: 8 }}>
             {H.slice(0, 5).map(h => <div key={h.id} className="lead" onClick={() => actions.open(h.id)} role="button" tabIndex={0}><div className="row"><Sev s={h.score.severity} /><b>{h.score.total}</b><span className="sp" /><span className="dim" style={{ fontSize: 12 }}>{fmtDate(h.createdAt)}</span></div><div className="trunc" style={{ maxWidth: '100%', marginTop: 4 }}>{h.original.replace(/\s+/g, ' ')}</div></div>)}
