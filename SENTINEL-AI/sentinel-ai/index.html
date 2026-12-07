@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Security sandbox: nothing can load from the network except this origin; no inline script, no frames, no plugins,
+       no base-tag hijack, no form posts. Even a hypothetical XSS could not exfiltrate or navigate. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="color-scheme" content="dark" />
+  <title>SENTINEL AI — Suspicious Evidence &amp; Scam Threat Analyzer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 4v9c0 7-4.5 12-11 15C9.500 27 5 22 5 15V6z' fill='%2322d3ee'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./assets/app.css" />
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>SENTINEL AI requires JavaScript. All analysis runs locally in your browser.</noscript>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
