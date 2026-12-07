@@ -1,0 +1,682 @@
+[
+ {
+  "name": "sample_electricity",
+  "text": "MSEDCL ALERT: Your electricity connection will be disconnected tonight 9:30 PM due to unpaid bill Rs.3,420. Pay immediately to billdesk.mseb01@okaxis or call +91 90000 11001. Update: http://msedcl-bill-update.xyz/pay-now",
+  "expect": {
+   "entities": [
+    "domain:msedcl-bill-update.xyz",
+    "org:MSEDCL (Mahavitaran)",
+    "phone:+919000011001",
+    "upi:billdesk.mseb01@okaxis",
+    "url:msedcl-bill-update.xyz/pay-now"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "DOMAIN_RISK:22",
+    "ELECTRICITY_DISCONNECTION:24",
+    "FAKE_SUPPORT:12",
+    "IMPERSONATION:8",
+    "ORG_DOMAIN_MISMATCH:12",
+    "PAYMENT_TO_HANDLE:10",
+    "UPI_PAYMENT_REQUEST:22",
+    "URGENCY:14"
+   ],
+   "raw": 153,
+   "total": 96,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "electricity",
+   "dna": "SDNA-4CD3-FB9A",
+   "matches": [
+    "SYN-2025-0101:identifier:0.99",
+    "SYN-2025-0102:identifier:0.98",
+    "SYN-2025-0103:identifier:0.96"
+   ],
+   "warnings": [
+    "Warning: This phone number appeared in 2 previous electricity scam reports.",
+    "Warning: This UPI handle appeared in 3 previous electricity scam reports.",
+    "Warning: This domain appeared in 2 previous electricity scam reports."
+   ]
+  }
+ },
+ {
+  "name": "sample_apk",
+  "text": "SBI YONO ALERT: Reward points of Rs 7,450 will expire tonight. Download SBI_Rewards_2025.apk from https://sbi-yono-rewards.top/get and login immediately to redeem.",
+  "expect": {
+   "entities": [
+    "domain:sbi-yono-rewards.top",
+    "org:State Bank of India",
+    "url:sbi-yono-rewards.top/get"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "APK_FILE:28",
+    "DOMAIN_RISK:22",
+    "IMPERSONATION:8",
+    "ORG_DOMAIN_MISMATCH:12",
+    "URGENCY:14"
+   ],
+   "raw": 100,
+   "total": 86,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "apk_malware",
+   "dna": "SDNA-2650-C038",
+   "matches": [
+    "SYN-2025-0104:identifier:0.72",
+    "SYN-2025-0105:identifier:0.55"
+   ],
+   "warnings": [
+    "Warning: This domain appeared in 2 previous reports across 2 categories (APK malware, banking/KYC fraud)."
+   ]
+  }
+ },
+ {
+  "name": "sample_lottery",
+  "text": "Dear user, you are the lucky winner of Rs 25 lakh in the KBC Lucky Draw! Contact claims@kbc-luckydraw-india.top or WhatsApp +91 90000 22002. Pay Rs 3,800 registration fee to claim your prize.",
+  "expect": {
+   "entities": [
+    "domain:kbc-luckydraw-india.top",
+    "email:claims@kbc-luckydraw-india.top",
+    "phone:+919000022002"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "ADVANCE_FEE:18",
+    "DOMAIN_RISK:10",
+    "FAKE_SUPPORT:12",
+    "LOTTERY_PRIZE:24",
+    "UPI_PAYMENT_REQUEST:22"
+   ],
+   "raw": 109,
+   "total": 89,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "lottery",
+   "dna": "SDNA-C4C4-C25B",
+   "matches": [
+    "SYN-2025-0107:identifier:0.98",
+    "SYN-2025-0106:identifier:0.92",
+    "SYN-2025-0103:identifier:0.8"
+   ],
+   "warnings": [
+    "Warning: This phone number appeared in 2 previous reports across 2 categories (electricity scam, lottery scam).",
+    "Warning: This email address appeared in 2 previous lottery scam reports.",
+    "Warning: This domain appeared in 2 previous lottery scam reports."
+   ]
+  }
+ },
+ {
+  "name": "sample_investment",
+  "text": "Join our VIP crypto trading group: guaranteed 35% weekly returns! Transfer Rs 15,000 to A/c 50100234567890 IFSC HDFC0001234 today and send screenshot to +91 90000 99009.",
+  "expect": {
+   "entities": [
+    "bank_account:50100234567890",
+    "ifsc:HDFC0001234",
+    "phone:+919000099009"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "INVESTMENT_RETURNS:24",
+    "PAYMENT_TO_HANDLE:10",
+    "UPI_PAYMENT_REQUEST:22"
+   ],
+   "raw": 74,
+   "total": 73,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "investment",
+   "dna": "SDNA-0CAA-1FE4",
+   "matches": [
+    "SYN-2025-0108:identifier:0.93",
+    "SYN-2025-0112:identifier:0.92"
+   ],
+   "warnings": [
+    "Warning: This bank account number appeared in 2 previous investment fraud reports."
+   ]
+  }
+ },
+ {
+  "name": "sample_kyc",
+  "text": "Dear customer, your ICICI Bank account is blocked. Update KYC immediately at http://icici-secure-kyc.top/login and share the OTP received to confirm.",
+  "expect": {
+   "entities": [
+    "domain:icici-secure-kyc.top",
+    "org:ICICI Bank",
+    "url:icici-secure-kyc.top/login"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "ACCOUNT_SUSPENSION:18",
+    "DOMAIN_RISK:22",
+    "IMPERSONATION:8",
+    "KYC_UPDATE:20",
+    "ORG_DOMAIN_MISMATCH:12",
+    "OTP_REQUEST:28",
+    "URGENCY:14"
+   ],
+   "raw": 134,
+   "total": 94,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "banking_kyc",
+   "dna": "SDNA-3C09-8B3E",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "sample_courier",
+  "text": "FedEx: Your parcel is held at customs. Pay Rs 49 clearance fee at https://fedex-india-track.top within 24 hours. Call +91 90000 66006",
+  "expect": {
+   "entities": [
+    "domain:fedex-india-track.top",
+    "org:FedEx",
+    "phone:+919000066006",
+    "url:fedex-india-track.top"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "ADVANCE_FEE:18",
+    "COURIER_CUSTOMS:20",
+    "DOMAIN_RISK:22",
+    "FAKE_SUPPORT:12",
+    "IMPERSONATION:8",
+    "ORG_DOMAIN_MISMATCH:12",
+    "UPI_PAYMENT_REQUEST:22",
+    "URGENCY:14"
+   ],
+   "raw": 155,
+   "total": 96,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "courier",
+   "dna": "SDNA-9EE7-8A09",
+   "matches": [
+    "SYN-2025-0110:identifier:0.88"
+   ],
+   "warnings": [
+    "Warning: This phone number appeared in 1 previous courier scam report."
+   ]
+  }
+ },
+ {
+  "name": "sample_arrest",
+  "text": "This is Inspector Sharma, Mumbai Cyber Crime Cell. A parcel with narcotics is registered in your name and an FIR has been filed. Do not tell anyone. Stay on call +91 90000 77007 and transfer Rs 50,000 as security deposit to settle.verify@okhdfcbank immediately.",
+  "expect": {
+   "entities": [
+    "org:Cyber Crime Cell",
+    "phone:+919000077007",
+    "upi:settle.verify@okhdfcbank"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "ADVANCE_FEE:18",
+    "FAKE_SUPPORT:12",
+    "GOVT_LEGAL_THREAT:26",
+    "IMPERSONATION:8",
+    "PAYMENT_TO_HANDLE:10",
+    "SECRECY:10",
+    "UPI_PAYMENT_REQUEST:22",
+    "URGENCY:14"
+   ],
+   "raw": 133,
+   "total": 94,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "govt_impersonation",
+   "dna": "SDNA-4000-B91B",
+   "matches": [
+    "SYN-2025-0111:identifier:0.88"
+   ],
+   "warnings": [
+    "Warning: This phone number appeared in 1 previous government-impersonation report."
+   ]
+  }
+ },
+ {
+  "name": "sample_task",
+  "text": "Part-time job: earn Rs 5,000 daily by liking YouTube videos. Join the Telegram group t.me/easytask_earn. Registration fee Rs 500 to taskpay@ybl to unlock tasks.",
+  "expect": {
+   "entities": [
+    "short_url:t.me/easytask_earn",
+    "upi:taskpay@ybl"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "ADVANCE_FEE:18",
+    "JOB_TASK:22",
+    "PAYMENT_TO_HANDLE:10",
+    "SHORT_LINK:6"
+   ],
+   "raw": 64,
+   "total": 64,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "job_task",
+   "dna": "SDNA-625F-8F13",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "sample_legit_otp",
+  "text": "123456 is your OTP for HDFC Bank NetBanking login. Do not share it with anyone. If not you call 1800 258 6161.",
+  "expect": {
+   "entities": [
+    "org:HDFC Bank",
+    "phone:18002586161"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "FAKE_SUPPORT:12"
+   ],
+   "raw": 12,
+   "total": 12,
+   "severity": "LOW",
+   "floor": null,
+   "category": "none",
+   "dna": "SDNA-DE77-FED8",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "sample_legit_txn",
+  "text": "Rs 1,250.00 debited from A/c XX4521 on 05-Dec-26 to VPA grocery@ybl. UPI Ref 634512345678. Not you? Call 1800 1080. -SBI",
+  "expect": {
+   "entities": [
+    "phone:18001080",
+    "upi:grocery@ybl"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "FAKE_SUPPORT:12"
+   ],
+   "raw": 4,
+   "total": 4,
+   "severity": "LOW",
+   "floor": null,
+   "category": "none",
+   "dna": "SDNA-230C-BEA4",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "otp_hdfc_benign",
+  "text": "123456 is your OTP for HDFC Bank NetBanking login. Do not share it with anyone. If not you call 1800 258 6161.",
+  "expect": {
+   "entities": [
+    "org:HDFC Bank",
+    "phone:18002586161"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "FAKE_SUPPORT:12"
+   ],
+   "raw": 12,
+   "total": 12,
+   "severity": "LOW",
+   "floor": null,
+   "category": "none",
+   "dna": "SDNA-DE77-FED8",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "kyc_defanged",
+  "text": "Your KYC is pending. Update now: hxxps://sbi-kyc-update[.]xyz/login?id=7 or visit 192.168.4.5/verify. Contact support@sbi-kyc-update[.]xyz",
+  "expect": {
+   "entities": [
+    "domain:sbi-kyc-update.xyz",
+    "email:support@sbi-kyc-update.xyz",
+    "ip:192.168.4.5",
+    "org:State Bank of India",
+    "url:192.168.4.5/verify",
+    "url:sbi-kyc-update.xyz/login?id=7"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "DOMAIN_RISK:22",
+    "IMPERSONATION:8",
+    "IP_LINK:14",
+    "KYC_UPDATE:20",
+    "ORG_DOMAIN_MISMATCH:12"
+   ],
+   "raw": 82,
+   "total": 78,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "banking_kyc",
+   "dna": "SDNA-02F1-BA52",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "anydesk_phones",
+  "text": "Install AnyDesk and share the 9 digit code, your account has been frozen. Call 098765-43210 / 9876 543 210 / +44 7911 123456",
+  "expect": {
+   "entities": [
+    "phone:+447911123456",
+    "phone:+919876543210"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "ACCOUNT_SUSPENSION:18",
+    "REMOTE_ACCESS:28"
+   ],
+   "raw": 46,
+   "total": 60,
+   "severity": "HIGH",
+   "floor": "Floor: remote-access tool request",
+   "category": "remote_access",
+   "dna": "SDNA-3DB2-50CB",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "fullwidth_upi_phone",
+  "text": "Win ₹10 lakh!!! ＣＬＩＣＫ http://bit.ly/3xYzAb now. Pay ₹499 fee to 9876543210@ybl. Account no 123456789012 SBIN0001234 Beneficiary Rohan",
+  "expect": {
+   "entities": [
+    "bank_account:123456789012",
+    "ifsc:SBIN0001234",
+    "phone:+919876543210",
+    "short_url:bit.ly/3xYzAb",
+    "upi:9876543210@ybl"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "LOTTERY_PRIZE:24",
+    "OBFUSCATION:6",
+    "PAYMENT_TO_HANDLE:10",
+    "SHORT_LINK:12",
+    "SHOUTING:4",
+    "UPI_PAYMENT_REQUEST:22"
+   ],
+   "raw": 86,
+   "total": 80,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "lottery",
+   "dna": "SDNA-415B-DDBB",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "ip_urls",
+  "text": "Visit 192.168.4.5/verify now or http://45.33.12.9:8080/login. Win Rs.5,000 today",
+  "expect": {
+   "entities": [
+    "ip:192.168.4.5",
+    "ip:45.33.12.9",
+    "url:192.168.4.5/verify",
+    "url:45.33.12.9:8080/login"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "IP_LINK:14",
+    "LOTTERY_PRIZE:24"
+   ],
+   "raw": 38,
+   "total": 38,
+   "severity": "MEDIUM",
+   "floor": null,
+   "category": "lottery",
+   "dna": "SDNA-EF24-C0E1",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "defanged_mail",
+  "text": "Check hxxps://login-secure[.]top/a?b=1 and mail help[at]fraud-desk[.]top about your refund claim",
+  "expect": {
+   "entities": [
+    "domain:fraud-desk.top",
+    "domain:login-secure.top",
+    "email:help@fraud-desk.top",
+    "url:login-secure.top/a?b=1"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "DOMAIN_RISK:10",
+    "DOMAIN_RISK:6",
+    "REFUND_CASHBACK:14"
+   ],
+   "raw": 30,
+   "total": 30,
+   "severity": "MEDIUM",
+   "floor": null,
+   "category": "refund",
+   "dna": "SDNA-602C-1962",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "zero_width",
+  "text": "Pay now to my​ upi id test.user@oksbi urgent, account blocked",
+  "expect": {
+   "entities": [
+    "upi:test.user@oksbi"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "ACCOUNT_SUSPENSION:18",
+    "OBFUSCATION:6",
+    "PAYMENT_TO_HANDLE:10",
+    "UPI_PAYMENT_REQUEST:22",
+    "URGENCY:14"
+   ],
+   "raw": 78,
+   "total": 75,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "banking_kyc",
+   "dna": "SDNA-D755-3EEA",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "unknown_handle",
+  "text": "please send to call@home or meet@5pm tomorrow, thanks a lot",
+  "expect": {
+   "entities": [],
+   "ambiguous": [
+    "call@home"
+   ],
+   "indicators": [
+    "UPI_PAYMENT_REQUEST:22"
+   ],
+   "raw": 22,
+   "total": 22,
+   "severity": "LOW",
+   "floor": null,
+   "category": "none",
+   "dna": "SDNA-04FB-32B9",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "long_numeric",
+  "text": "Your tracking code is 98765432109876 please wait for the update",
+  "expect": {
+   "entities": [],
+   "ambiguous": [
+    "98765432109876"
+   ],
+   "indicators": [],
+   "raw": 0,
+   "total": 0,
+   "severity": "LOW",
+   "floor": null,
+   "category": "none",
+   "dna": "SDNA-89D8-989B",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "card_number",
+  "text": "Card 4111111111111111 was used at store on 05-12-2026 for Rs 540",
+  "expect": {
+   "entities": [],
+   "ambiguous": [],
+   "indicators": [],
+   "raw": 0,
+   "total": 0,
+   "severity": "LOW",
+   "floor": null,
+   "category": "none",
+   "dna": "SDNA-89D8-989B",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "false_domain_traps",
+  "text": "Visit now.Click here. Mr.Sharma said no.1 e.g. U.S. Rs.2,860. Version 2.0.1 released",
+  "expect": {
+   "entities": [],
+   "ambiguous": [],
+   "indicators": [
+    "CLICK_LINK:8"
+   ],
+   "raw": 8,
+   "total": 8,
+   "severity": "LOW",
+   "floor": null,
+   "category": "none",
+   "dna": "SDNA-89D8-989B",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "hindi_mixed",
+  "text": "आपका बिजली कनेक्शन आज रात कट जाएगा। 9000011001 पर कॉल करें",
+  "expect": {
+   "entities": [
+    "phone:+919000011001"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "ELECTRICITY_DISCONNECTION:24",
+    "FAKE_SUPPORT:12",
+    "URGENCY:14"
+   ],
+   "raw": 60,
+   "total": 60,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "electricity",
+   "dna": "SDNA-1676-C1CC",
+   "matches": [
+    "SYN-2025-0101:identifier:0.83",
+    "SYN-2025-0102:identifier:0.83"
+   ],
+   "warnings": [
+    "Warning: This phone number appeared in 2 previous electricity scam reports."
+   ]
+  }
+ },
+ {
+  "name": "benign_chat",
+  "text": "Hi, are we meeting at 5pm tomorrow? Bring the report. Thanks, Ravi",
+  "expect": {
+   "entities": [],
+   "ambiguous": [],
+   "indicators": [],
+   "raw": 0,
+   "total": 0,
+   "severity": "LOW",
+   "floor": null,
+   "category": "none",
+   "dna": "SDNA-89D8-989B",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "official_domain_link",
+  "text": "HDFC Bank: view your statement at https://www.hdfcbank.com/statements anytime. Thank you for banking with us.",
+  "expect": {
+   "entities": [
+    "domain:hdfcbank.com",
+    "org:HDFC Bank",
+    "url:hdfcbank.com/statements"
+   ],
+   "ambiguous": [],
+   "indicators": [],
+   "raw": 0,
+   "total": 0,
+   "severity": "LOW",
+   "floor": null,
+   "category": "none",
+   "dna": "SDNA-CBFD-2B16",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "wa_link",
+  "text": "Send Rs 500 to enroll, chat now wa.me/919000099009 and join t.me/quickprofit_vip for guaranteed returns",
+  "expect": {
+   "entities": [
+    "phone:+919000099009",
+    "short_url:t.me/quickprofit_vip",
+    "short_url:wa.me/919000099009"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "INVESTMENT_RETURNS:24",
+    "SHORT_LINK:6",
+    "UPI_PAYMENT_REQUEST:22"
+   ],
+   "raw": 60,
+   "total": 60,
+   "severity": "HIGH",
+   "floor": null,
+   "category": "investment",
+   "dna": "SDNA-969D-D5CB",
+   "matches": [],
+   "warnings": []
+  }
+ },
+ {
+  "name": "email_only",
+  "text": "Congratulations winner! Your lottery prize is waiting, mail claims.desk@kbc-luckydraw-india.top now",
+  "expect": {
+   "entities": [
+    "domain:kbc-luckydraw-india.top",
+    "email:claims.desk@kbc-luckydraw-india.top"
+   ],
+   "ambiguous": [],
+   "indicators": [
+    "DOMAIN_RISK:10",
+    "LOTTERY_PRIZE:24"
+   ],
+   "raw": 44,
+   "total": 44,
+   "severity": "MEDIUM",
+   "floor": null,
+   "category": "lottery",
+   "dna": "SDNA-EF24-C0E1",
+   "matches": [
+    "SYN-2025-0107:identifier:0.71",
+    "SYN-2025-0106:identifier:0.62"
+   ],
+   "warnings": [
+    "Warning: This domain appeared in 2 previous lottery scam reports."
+   ]
+  }
+ }
+]

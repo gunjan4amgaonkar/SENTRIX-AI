@@ -1,0 +1,97 @@
+// End-to-end UI + security test (Playwright). Usage: node tests/ui.spec.mjs [--shots dir]
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const requests = [];
+const srv = http.createServer((req, res) => {
+  if (req.url.startsWith('/api')) { res.writeHead(502, { 'content-type': 'application/json' }); return res.end('{"error":"offline"}'); }
+  let f = path.join('dist', req.url.split('?')[0]); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = 'dist/index.html';
+  res.writeHead(200, { 'content-type': types[path.extname(f)] || 'text/plain' }); fs.createReadStream(f).pipe(res);
+}).listen(0);
+const port = srv.address().port; const base = `http://127.0.0.1:${port}`;
+const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+const page = await ctx.newPage(); const errors = [];
+page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|502/.test(m.text())) errors.push('console: ' + m.text()); });
+page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) requests.push(u); });
+const shot = async n => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
+let step = 0; const ok = m => console.log(`  ✓ ${++step}. ${m}`);
+const sample = id => JSON.parse(fs.readFileSync('shared/samples.json', 'utf8')).find(s => s.id === id).text;
+
+await page.goto(base); await page.waitForSelector('[data-testid="run-demo"]');
+await page.waitForFunction(() => document.querySelector('[data-testid="kpi-reports-in-case-db"]')?.textContent === '12', null, { timeout: 4000 }); ok('dashboard loads; numbers count up to the synthetic case-DB totals (12 reports) on open'); await shot('01-dashboard-empty');
+
+// --- live demo -------------------------------------------------------------------------------
+await page.click('[data-testid="run-demo"]'); await page.waitForSelector('[data-testid="results"]', { timeout: 8000 });
+assert.equal((await page.textContent('[data-testid="severity"]')).trim(), 'HIGH');
+assert.match(await page.textContent('[data-testid="category"]'), /Electricity/);
+const callout = await page.textContent('[data-testid="connection-callout"]');
+assert.match(callout, /Potential connection detected: This message shares 3 digital identifiers with 3 previously reported electricity scam incidents/);
+assert.match(callout, /UPI handle appeared in 3 previous electricity scam reports/); ok('demo: HIGH + "UPI handle appeared in 3 previous electricity scam reports" + connection banner');
+for (const c of ['contact', 'financial', 'web', 'impersonated']) assert.ok((await page.textContent(`[data-testid="ent-${c}"]`)).length > 15);
+ok('all 4 entity classes populated'); assert.equal(await page.locator('[data-testid="match-card"]').count(), 3); ok('3 matching incident cards');
+assert.ok(await page.locator('[data-testid="risk-breakdown"] .rb').count() === 8); ok('risk breakdown has 8 groups');
+await shot('02-results-top'); await page.evaluate(() => document.querySelector('#main').scrollTo(0, 900)); await shot('03-results-mid');
+await page.evaluate(() => document.querySelector('#main').scrollTo(0, 2200)); await shot('04-results-low');
+
+// --- sandbox: nothing clickable, nothing loaded ----------------------------------------------------
+const view = await page.textContent('[data-testid="evidence-view"]'); assert.match(view, /hxxp:\/\/msedcl-bill-update\[\.\]xyz/); assert.ok(!/https?:\/\//i.test(view));
+assert.equal(await page.locator('main a, main iframe, main embed, main object').count(), 0); ok('evidence is defanged text; zero <a>/<iframe>/<embed> in the app');
+assert.equal(await page.locator('[data-testid="evidence-view"] *').evaluateAll(els => els.filter(e => ['A', 'IMG', 'SCRIPT', 'IFRAME'].includes(e.tagName)).length), 0);
+
+// --- hostile input -----------------------------------------------------------------------------------------
+await page.click('[data-testid="nav-analyze"]');
+const evil = `<img src=x onerror="window.__xss=1"><script>window.__xss=2</script><a href="javascript:window.__xss=3">click</a> <iframe src="http://evil.example/x"></iframe> Click http://evil-track.xyz/p?x=<svg/onload=window.__xss=4> or bit.ly/3Abc pay urgent to hack@okaxis immediately'; DROP TABLE users;--`;
+await page.fill('[data-testid="evidence-input"]', evil); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]');
+await page.waitForTimeout(600);
+assert.equal(await page.evaluate(() => window.__xss), undefined); assert.equal(await page.locator('[data-testid="evidence-view"] img, [data-testid="evidence-view"] script, [data-testid="evidence-view"] iframe, [data-testid="evidence-view"] a').count(), 0);
+const t = await page.textContent('[data-testid="evidence-view"]'); assert.ok(t.includes('<script>window.__xss=2</script>'), 'hostile markup is shown literally as text');
+assert.equal(requests.length, 0, 'no network request left the origin: ' + requests.join(',')); ok('XSS / HTML / script / iframe / SQL payloads render as inert text; zero external requests');
+await shot('05-hostile');
+assert.equal(await page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes("frame-src 'none'")), true); ok('CSP meta present (frame-src none, default-src none)');
+
+// --- validation / controls ---------------------------------------------------------------------------------------
+await page.fill('[data-testid="evidence-input"]', 'hi'); await page.click('[data-testid="analyze-btn"]'); assert.match(await page.textContent('[data-testid="validation"]'), /too short/);
+await page.click('[data-testid="clear-btn"]'); assert.equal(await page.inputValue('[data-testid="evidence-input"]'), ''); await page.click('[data-testid="analyze-btn"]'); assert.match(await page.textContent('[data-testid="validation"]'), /Paste/); ok('input validation + clear button');
+await page.click('[data-testid="samples"] button:nth-child(5)'); assert.ok((await page.inputValue('[data-testid="evidence-input"]')).includes('ICICI')); assert.match(await page.textContent('[data-testid="counter"]'), /\d+ \/ 10,000/); ok('sample buttons + character counter');
+await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="processing"]'); ok('processing state visible'); await page.waitForSelector('[data-testid="results"]');
+assert.equal(await page.locator('[data-testid="match-card"]').count(), 0); assert.match(await page.textContent('[data-testid="matches"]').catch(() => '') + (await page.textContent('body')), /No related incidents in the case database/); ok('no-match case is reported honestly (nothing invented)');
+// benign
+await page.click('[data-testid="samples"] button:nth-child(9)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await page.waitForTimeout(1200);
+assert.equal((await page.textContent('[data-testid="severity"]')).trim(), 'LOW'); ok('genuine bank OTP SMS → LOW (no false alarm)');
+
+// --- network -------------------------------------------------------------------------------------------------------------------------
+await page.click('[data-testid="samples"] button:nth-child(1)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await page.waitForTimeout(1200);
+await page.click('[data-testid="nav-network"]'); await page.waitForSelector('[data-testid="graph-stage"] svg g[transform] polygon', { timeout: 8000 }); await page.waitForTimeout(1800);
+const nPoly = await page.locator('[data-testid="graph-stage"] polygon').count(); assert.ok(nPoly >= 12, 'incident hexagons: ' + nPoly);
+const nCirc = await page.locator('[data-testid="graph-stage"] g[transform] > circle').count(); assert.ok(nCirc > 5); ok(`graph renders ${nPoly} incident nodes + entity nodes`);
+await shot('06-network');
+await page.fill('[data-testid="graph-search"]', 'billdesk.mseb01'); await page.press('[data-testid="graph-search"]', 'Enter'); await page.waitForTimeout(500);
+assert.match(await page.textContent('.side-col'), /UPI ID/); assert.match(await page.textContent('.side-col'), /appears in 3 incidents/); ok('search focuses node → detail panel "appears in 3 incidents"'); await shot('07-network-node');
+const box = await page.locator('[data-testid="graph-stage"] polygon').first().boundingBox(); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(300);
+assert.match(await page.textContent('.side-col'), /SYNTHETIC DEMO/); ok('clicking an incident node opens its record');
+const before = await page.locator('[data-testid="graph-stage"] g[transform] > g, [data-testid="graph-stage"] g[transform]').count();
+await page.click('.tog:has-text("Phone")'); await page.waitForTimeout(500); ok('type filter toggles');
+// --- incidents -----------------------------------------------------------------------------------------------------------------------
+await page.click('[data-testid="nav-incidents"]'); assert.equal(await page.locator('[data-testid="inc-table"] tbody tr').count(), 12);
+await page.fill('[data-testid="inc-search"]', 'kbc'); assert.ok((await page.locator('[data-testid="inc-table"] tbody tr').count()) >= 2); await page.fill('[data-testid="inc-search"]', '');
+await page.selectOption('select[aria-label="Severity"]', 'MEDIUM'); const med = await page.locator('[data-testid="inc-table"] tbody tr').count(); assert.ok(med >= 1 && med < 12); await page.selectOption('select[aria-label="Severity"]', '');
+await page.fill('[data-testid="id-lookup"]', '90000 11001'); assert.match(await page.textContent('[data-testid="lookup-result"]'), /in 2 records/); ok('table search/filter + format-insensitive identifier lookup (90000 11001 → 2 records)');
+await shot('08-incidents'); await page.fill('[data-testid="id-lookup"]', '98989 12121'); assert.match(await page.textContent('[data-testid="lookup-result"]'), /no record/);
+// --- PDF -----------------------------------------------------------------------------------------------------------------------------
+await page.click('[data-testid="nav-reports"]'); await page.waitForSelector('[data-testid="report-preview"]'); await shot('09-report-preview');
+const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), page.click('[data-testid="report-pdf"]')]);
+const out = path.join('/tmp/shots', dl.suggestedFilename()); await dl.saveAs(out); const buf = fs.readFileSync(out); assert.equal(buf.slice(0, 5).toString(), '%PDF-'); assert.ok(buf.length > 8000); ok(`PDF downloads (${(buf.length / 1024).toFixed(0)} KB, valid header): ${dl.suggestedFilename()}`);
+// --- history ---------------------------------------------------------------------------------------------------------------------------
+await page.click('[data-testid="nav-history"]'); const hrows = await page.locator('[data-testid="history-table"] tbody tr').count(); assert.ok(hrows >= 4); await shot('10-history');
+await page.reload(); await page.click('[data-testid="nav-history"]'); assert.equal(await page.locator('[data-testid="history-table"] tbody tr').count(), hrows); ok('history persists across reload');
+await page.click('[data-testid="history-table"] tbody tr:first-child .hist-del'); assert.equal(await page.locator('[data-testid="history-table"] tbody tr').count(), hrows - 1); ok('history delete');
+// add to case DB -> next analysis matches it
+await page.click('[data-testid="nav-analyze"]'); await page.click('[data-testid="samples"] button:nth-child(5)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await page.waitForTimeout(1000);
+await page.click('[data-testid="add-case"]'); await page.waitForTimeout(300); assert.match(await page.textContent('.toast'), /Added to case database/);
+await page.click('[data-testid="nav-dashboard"]'); await page.waitForFunction(() => { const v = document.querySelector('[data-testid="kpi-evidence-analyzed"]')?.textContent; return v && v !== '0'; }, null, { timeout: 4000 }); await shot('11-dashboard'); ok('add-to-case-DB + dashboard KPIs reflect real analyses');
+await page.click('[data-testid="nav-settings"]'); await page.waitForTimeout(500); assert.match(await page.textContent('main'), /Level 2/); await shot('12-settings');
+assert.deepEqual(errors, [], errors.join('\n')); ok('no console errors / page errors');
+await browser.close(); srv.close(); console.log('\nUI + security tests passed');

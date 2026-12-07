@@ -1,0 +1,33 @@
+{
+  "name": "sentinel-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SENTINEL AI — Suspicious Evidence & Scam Threat Analyzer (PS 02, Vibe-A-Thon 2026)",
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "seed": "tsx scripts/build-seed.ts && tsx scripts/build-golden.ts",
+    "test": "tsx --test tests/engine.test.ts",
+    "test:py": "python3 -m pytest -q tests",
+    "test:ui": "node tests/ui.spec.mjs",
+    "typecheck": "tsc --noEmit",
+    "server": "python3 -m uvicorn server.app:app --port 8000"
+  },
+  "dependencies": {
+    "d3-force": "^3.0.0",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-icons": "^5.4.0"
+  },
+  "devDependencies": {
+    "@types/d3-force": "^3.0.10",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
