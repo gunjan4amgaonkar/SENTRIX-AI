@@ -269,3 +269,9 @@ html, body, #root { height: 100%; height: 100dvh; }
 .chart-scroll svg { max-width: 100%; height: auto; }
 .wave, .wave svg { max-width: 100%; }
 /* <<< SENTINEL-GRAPH-FIT <<< */
+
+/* >>> SENTINEL-GRAPH-ONE-LINE >>> */
+.chart-scroll { overflow: visible !important; max-width: 100% !important; }
+.chart-scroll svg { width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; display: block; }
+.chart-scroll svg text { font-size: 10px; }
+/* <<< SENTINEL-GRAPH-ONE-LINE <<< */
