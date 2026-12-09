@@ -164,3 +164,5 @@ Team **AKATSUKI X**. Add per-member contributions here before submission.
 ## 16. Future scope
 
 Image/QR/screenshot ingestion (OCR), voice-call transcript analysis, federated sharing of DNA codes between banks/cyber cells, live threat-feed enrichment, takedown/report-to-1930 workflow, and more regional languages.
+## Setup Instructions
+Clone the repository and follow the steps to run the project.
