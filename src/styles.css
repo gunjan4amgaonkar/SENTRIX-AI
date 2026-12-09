@@ -330,3 +330,27 @@ html, body, #root { height: 100%; height: 100dvh; }
 .chart-scroll { width: 100%; max-width: 100%; overflow: hidden; }
 .chart-scroll svg { display: block; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
 /* <<< SENTINEL-FIT-V2 <<< */
+
+/* >>> SENTINEL-ICON-RAIL >>> */
+.app { display: block !important; }
+.side { position: fixed !important; top: 0; left: 0; bottom: 0; width: 64px !important; z-index: 30; transform: none !important; padding: 12px 8px !important; overflow-x: hidden; overflow-y: auto; box-shadow: none !important; transition: none !important; }
+.main { margin-left: 64px; width: calc(100% - 64px); }
+.menu-btn, .side-close, .side-scrim, .mobile-nav, .side-foot, .side-promo, .nav-lbl { display: none !important; }
+.brand { padding: 4px 0 14px; justify-content: center; }
+.brand > div:not(.brand-mark) { display: none; }
+.nav { gap: 6px; }
+.nav button { position: relative; justify-content: center; gap: 0; padding: 12px 0; font-size: 0; }
+.nav button svg { width: 20px; height: 20px; }
+.nav .badge { position: absolute; top: 3px; right: 5px; margin: 0; padding: 0 4px; min-width: 15px; height: 15px; line-height: 15px; border-radius: 999px; background: #5b6cff; color: #fff; font-size: 9px; text-align: center; }
+.nav .badge:empty { display: none; }
+.nav button.peek { background: rgba(123, 109, 255, .22); }
+.toast { left: 76px; }
+/* <<< SENTINEL-ICON-RAIL <<< */
+
+/* >>> SENTINEL-RAIL-POLISH >>> */
+.nav-tip { position: fixed; transform: translateY(-50%); z-index: 60; pointer-events: none; padding: 8px 13px; border-radius: 10px; background: #2b2b72; border: 1px solid rgba(150, 150, 245, .4); color: #fff; font: 600 13px/1.3 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .7); animation: tipIn .15s ease-out; }
+.nav-tip::before { content: ""; position: absolute; left: -5px; top: 50%; width: 9px; height: 9px; background: #2b2b72; border-left: 1px solid rgba(150, 150, 245, .4); border-bottom: 1px solid rgba(150, 150, 245, .4); transform: translateY(-50%) rotate(45deg); }
+.nav-tip small { display: block; margin-top: 1px; font-weight: 400; font-size: 11px; color: #a3a5d6; }
+@keyframes tipIn { from { opacity: 0; transform: translate(-4px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+@media (prefers-reduced-motion: reduce) { .nav-tip { animation: none; } }
+/* <<< SENTINEL-RAIL-POLISH <<< */
