@@ -171,3 +171,83 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .grow-y { transform-box: fill-box; transform-origin: center bottom; animation: growy .9s cubic-bezier(.2,.7,.2,1) both; } @keyframes growy { from { transform: scaleY(0); } }
 .fade-in { animation: fadein .5s ease both; } @keyframes fadein { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* >>> SENTINEL-SMARTNET-SKIN (indigo theme, appended override) >>> */
+:root {
+  --bg: #12123a; --bg2: #1a1a4a;
+  --panel: rgba(30, 30, 84, .92); --panel-solid: #1d1d52; --panel2: rgba(26, 26, 72, .9);
+  --line: rgba(140, 140, 235, .16); --line2: rgba(150, 150, 245, .30);
+  --text: #f1f1ff; --muted: #a3a5d6; --dim: #7c7eb8;
+  --cyan: #7b6dff; --blue: #2aa8f5; --violet: #a14bff;
+  --r: 14px;
+}
+body { background: var(--bg); }
+body::before { background:
+  radial-gradient(900px 520px at 8% -10%, rgba(106, 92, 255, .22), transparent 60%),
+  radial-gradient(800px 560px at 100% 105%, rgba(161, 75, 255, .18), transparent 60%); }
+::selection { background: rgba(123, 109, 255, .4); }
+::-webkit-scrollbar-thumb { background: rgba(140, 140, 235, .3); background-clip: content-box; }
+
+/* sidebar + top bar */
+.side { background: linear-gradient(180deg, #1c1c52, #171746); border-right: 1px solid var(--line); }
+.top { background: rgba(26, 26, 74, .85); backdrop-filter: blur(10px); }
+.brand-mark { background: linear-gradient(135deg, #5b6cff, #a14bff); border: 0; color: #fff; box-shadow: 0 8px 20px -8px #7b6dff; }
+.nav button { border-radius: 10px; }
+.nav button:hover { background: rgba(123, 109, 255, .14); }
+.nav button.on { color: #fff; border-color: transparent; box-shadow: 0 10px 24px -12px #6a5cff;
+  background: linear-gradient(135deg, #5b6cff, #8a6bff); }
+.nav button.on .badge { color: #e6e3ff; }
+.side-foot { background: linear-gradient(135deg, rgba(91, 108, 255, .28), rgba(161, 75, 255, .22)); border-color: rgba(150, 150, 245, .35); color: #dcdcff; }
+
+/* cards */
+.card { background: var(--panel); border: 1px solid var(--line); box-shadow: 0 14px 34px -18px rgba(5, 5, 30, .8); }
+.card.flat { background: var(--panel-solid); }
+.card-h { border-bottom: 1px solid var(--line); }
+.card-h .ic { color: #8f84ff; }
+
+/* gradient KPI cards (4 across, like the reference) */
+.card.kpi { border: 0; color: #fff; box-shadow: 0 16px 30px -16px rgba(80, 70, 220, .65); }
+.card.kpi .lab, .card.kpi .foot { color: rgba(255, 255, 255, .82); }
+.card.kpi .ic { color: #fff; opacity: 1; }
+.g4 > .card.kpi:nth-child(1) { background: linear-gradient(135deg, #4d5cff, #7a5cff); }
+.g4 > .card.kpi:nth-child(2) { background: linear-gradient(135deg, #1e9ef0, #45c8ff); }
+.g4 > .card.kpi:nth-child(3) { background: linear-gradient(135deg, #8a43ff, #c04bff); }
+.g4 > .card.kpi:nth-child(4) { background: linear-gradient(135deg, #d046e6, #ff5fc0); }
+.g4 > .card.kpi:nth-child(2) .lab, .g4 > .card.kpi:nth-child(2) .foot { color: rgba(4, 28, 48, .78); }
+.g4 > .card.kpi:nth-child(2) .val, .g4 > .card.kpi:nth-child(2) .ic { color: #04202f; }
+
+/* buttons */
+.btn { background: rgba(123, 109, 255, .12); border-color: var(--line2); }
+.btn:hover:not(:disabled) { background: rgba(123, 109, 255, .24); border-color: rgba(160, 150, 255, .6); }
+.btn.primary { background: linear-gradient(135deg, #5b6cff, #8a6bff); color: #fff; box-shadow: 0 10px 24px -10px #6a5cff; }
+.btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, #6a7aff, #9a7bff); filter: none; transform: translateY(-1px); }
+.btn.ghost:hover:not(:disabled) { background: rgba(123, 109, 255, .14); }
+.btn:focus-visible, .nav button:focus-visible, .chip-btn:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible { outline-color: #9a8cff; }
+
+/* chips, pills, tabs, inputs */
+.pill.info { color: #b9b0ff; border-color: rgba(150, 140, 255, .45); background: rgba(123, 109, 255, .14); }
+.pill.demo { color: #d6a8ff; border-color: rgba(190, 120, 255, .45); background: rgba(161, 75, 255, .14); }
+.chip-btn { background: rgba(123, 109, 255, .08); }
+.chip-btn:hover { border-color: #8f84ff; background: rgba(123, 109, 255, .18); }
+.chip-btn.on { background: linear-gradient(135deg, #5b6cff, #8a6bff); border-color: transparent; color: #fff; }
+.tabs { background: rgba(14, 14, 50, .7); }
+.tabs button.on { background: linear-gradient(135deg, #5b6cff, #8a6bff); color: #fff; }
+.input, textarea, select { background: rgba(14, 14, 52, .75); border-color: var(--line2); }
+.input:focus, textarea:focus, select:focus { border-color: #8f84ff; box-shadow: 0 0 0 3px rgba(123, 109, 255, .25); }
+
+/* progress bars: sky blue -> violet like the reference */
+.bar { background: rgba(140, 140, 235, .14); }
+.bar > i { background: linear-gradient(90deg, #4d5cff, #2aa8f5); }
+
+/* inner blocks that were hard-coded near-black */
+.evidence-view, .msgbox { background: rgba(14, 14, 52, .75); }
+.ind, .ent-group, .match, .lead { background: rgba(22, 22, 66, .7); }
+.stage-box { background: radial-gradient(600px 400px at 50% 40%, rgba(123, 109, 255, .16), transparent 70%), #101036; }
+.gtools .input, .tog, .gzoom button { background: rgba(18, 18, 58, .9); }
+.n-label { stroke: #101036; fill: #c3c6ee; }
+.drawer { background: #171746; }
+.toast { background: #23236a; }
+.tbl th { background: var(--panel-solid); }
+.tbl tbody tr:hover { background: rgba(123, 109, 255, .10); }
+.tbl tbody tr.sel { background: rgba(123, 109, 255, .18); }
+/* <<< SENTINEL-SMARTNET-SKIN <<< */
