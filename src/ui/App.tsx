@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield } from 'react-icons/lu';
 import { getDb, actions, useStore, syncRouteFromHash } from './store';
 import type { Route } from './store';
@@ -16,16 +16,80 @@ const NAV: { id: Route; label: string; icon: React.ReactNode }[] = [
   { id: 'history', label: 'Evidence History', icon: <LuHistory size={17} /> }, { id: 'reports', label: 'Reports', icon: <LuFileText size={17} /> }, { id: 'settings', label: 'Settings', icon: <LuSettings size={17} /> },
 ];
 const TITLES: Record<Route, string> = { dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', settings: 'Settings' };
+const DESKTOP_MQ = '(min-width: 861px)';
 
 export function App() {
   const s = useStore();
-  useEffect(() => { syncRouteFromHash(); window.addEventListener('hashchange', syncRouteFromHash); actions.checkBackend(); return () => window.removeEventListener('hashchange', syncRouteFromHash); }, []);
+  const [peeked, setPeeked] = useState<Route | null>(null);
+  const [desktopNav, setDesktopNav] = useState(() => typeof window !== 'undefined' && window.matchMedia(DESKTOP_MQ).matches);
+  const sideRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    syncRouteFromHash();
+    window.addEventListener('hashchange', syncRouteFromHash);
+    actions.checkBackend();
+    const mq = window.matchMedia(DESKTOP_MQ);
+    const onMq = () => {
+      setDesktopNav(mq.matches);
+      if (!mq.matches) setPeeked(null);
+    };
+    setDesktopNav(mq.matches);
+    mq.addEventListener('change', onMq);
+    return () => {
+      window.removeEventListener('hashchange', syncRouteFromHash);
+      mq.removeEventListener('change', onMq);
+    };
+  }, []);
+
+  useEffect(() => { setPeeked(null); }, [s.route]);
+
+  useEffect(() => {
+    if (!peeked) return;
+    const onDown = (e: PointerEvent) => {
+      if (sideRef.current && !sideRef.current.contains(e.target as Node)) setPeeked(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPeeked(null);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [peeked]);
+
+  const onNavClick = (id: Route) => {
+    if (!window.matchMedia(DESKTOP_MQ).matches) {
+      setPeeked(null);
+      actions.go(id);
+      return;
+    }
+    if (peeked !== id) {
+      setPeeked(id);
+      return;
+    }
+    setPeeked(null);
+    actions.go(id);
+  };
+
   const badge = (id: Route) => id === 'history' ? s.history.length || '' : id === 'incidents' ? getDb().length : '';
   return (
     <div className="app">
-      <aside className="side" aria-label="Primary">
+      <aside ref={sideRef} className={`side${desktopNav && peeked ? ' expanded' : ''}`} aria-label="Primary">
         <div className="brand"><div className="brand-mark"><LuShield size={19} /></div><div><b>SENTINEL</b><small>SCAM EVIDENCE INTELLIGENCE</small></div></div>
-        <nav className="nav">{NAV.map(n => <button key={n.id} className={s.route === n.id ? 'on' : ''} onClick={() => actions.go(n.id)} aria-current={s.route === n.id ? 'page' : undefined} data-testid={`nav-${n.id}`}>{n.icon}{n.label}<span className="badge">{badge(n.id)}</span></button>)}</nav>
+        <nav className="nav">{NAV.map(n => {
+          const active = s.route === n.id;
+          const isPeek = desktopNav && peeked === n.id;
+          const cls = [active ? 'on' : '', isPeek ? 'peek' : ''].filter(Boolean).join(' ') || undefined;
+          return (
+            <button key={n.id} type="button" className={cls} onClick={() => onNavClick(n.id)} aria-current={active ? 'page' : undefined} aria-label={n.label} aria-expanded={desktopNav ? isPeek : undefined} data-testid={`nav-${n.id}`}>
+              <span className="nav-ic" aria-hidden="true">{n.icon}</span>
+              <span className="nav-label">{n.label}</span>
+              <span className="badge">{badge(n.id)}</span>
+            </button>
+          );
+        })}</nav>
         <div className="side-foot"><div className="row"><span style={{ width: 8, height: 8, borderRadius: 8, background: '#34d399', boxShadow: '0 0 8px #34d399' }} /><b style={{ fontSize: 12.5 }}>Local-only analysis</b></div><div style={{ marginTop: 4 }}>Evidence never leaves this browser. Case data is synthetic demo intelligence.</div></div>
       </aside>
       <div className="main">

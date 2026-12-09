@@ -19,9 +19,32 @@ page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !u.start
 const shot = async n => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
 let step = 0; const ok = m => console.log(`  ✓ ${++step}. ${m}`);
 const sample = id => JSON.parse(fs.readFileSync('shared/samples.json', 'utf8')).find(s => s.id === id).text;
+const navTo = async (id) => {
+  await page.click(`[data-testid="nav-${id}"]`);
+  await page.waitForSelector(`[data-testid="nav-${id}"].peek`);
+  await page.click(`[data-testid="nav-${id}"]`);
+};
 
 await page.goto(base); await page.waitForSelector('[data-testid="run-demo"]');
 await page.waitForFunction(() => document.querySelector('[data-testid="kpi-reports-in-case-db"]')?.textContent === '12', null, { timeout: 4000 }); ok('dashboard loads; numbers count up to the synthetic case-DB totals (12 reports) on open'); await shot('01-dashboard-empty');
+
+// --- desktop two-click sidebar navigation ------------------------------------------------------
+const railW = await page.locator('.side').evaluate(el => el.getBoundingClientRect().width);
+assert.equal(Math.round(railW), 64);
+await page.click('[data-testid="nav-network"]');
+await page.waitForSelector('[data-testid="nav-network"].peek');
+assert.equal((await page.textContent('.top h1')).trim(), 'Dashboard');
+assert.equal(await page.getAttribute('[data-testid="nav-network"]', 'aria-expanded'), 'true');
+await page.click('[data-testid="nav-analyze"]');
+await page.waitForSelector('[data-testid="nav-analyze"].peek');
+assert.equal(await page.locator('[data-testid="nav-network"].peek').count(), 0);
+assert.equal((await page.textContent('.top h1')).trim(), 'Dashboard');
+await page.click('[data-testid="nav-analyze"]');
+assert.equal((await page.textContent('.top h1')).trim(), 'Analyze Evidence');
+await navTo('dashboard');
+await page.waitForTimeout(300);
+assert.equal(Math.round(await page.locator('.side').evaluate(el => el.getBoundingClientRect().width)), 64);
+ok('desktop sidebar two-click reveal/switch/navigate works without overlapping or sticking');
 
 // --- live demo -------------------------------------------------------------------------------
 await page.click('[data-testid="run-demo"]'); await page.waitForSelector('[data-testid="results"]', { timeout: 8000 });
@@ -42,7 +65,7 @@ assert.equal(await page.locator('main a, main iframe, main embed, main object').
 assert.equal(await page.locator('[data-testid="evidence-view"] *').evaluateAll(els => els.filter(e => ['A', 'IMG', 'SCRIPT', 'IFRAME'].includes(e.tagName)).length), 0);
 
 // --- hostile input -----------------------------------------------------------------------------------------
-await page.click('[data-testid="nav-analyze"]');
+await navTo('analyze');
 const evil = `<img src=x onerror="window.__xss=1"><script>window.__xss=2</script><a href="javascript:window.__xss=3">click</a> <iframe src="http://evil.example/x"></iframe> Click http://evil-track.xyz/p?x=<svg/onload=window.__xss=4> or bit.ly/3Abc pay urgent to hack@okaxis immediately'; DROP TABLE users;--`;
 await page.fill('[data-testid="evidence-input"]', evil); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]');
 await page.waitForTimeout(600);
@@ -64,7 +87,7 @@ assert.equal((await page.textContent('[data-testid="severity"]')).trim(), 'LOW')
 
 // --- network -------------------------------------------------------------------------------------------------------------------------
 await page.click('[data-testid="samples"] button:nth-child(1)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await page.waitForTimeout(1200);
-await page.click('[data-testid="nav-network"]'); await page.waitForSelector('[data-testid="graph-stage"] svg g[transform] polygon', { timeout: 8000 }); await page.waitForTimeout(1800);
+await navTo('network'); await page.waitForSelector('[data-testid="graph-stage"] svg g[transform] polygon', { timeout: 8000 }); await page.waitForTimeout(1800);
 const nPoly = await page.locator('[data-testid="graph-stage"] polygon').count(); assert.ok(nPoly >= 12, 'incident hexagons: ' + nPoly);
 const nCirc = await page.locator('[data-testid="graph-stage"] g[transform] > circle').count(); assert.ok(nCirc > 5); ok(`graph renders ${nPoly} incident nodes + entity nodes`);
 await shot('06-network');
@@ -75,23 +98,23 @@ assert.match(await page.textContent('.side-col'), /SYNTHETIC DEMO/); ok('clickin
 const before = await page.locator('[data-testid="graph-stage"] g[transform] > g, [data-testid="graph-stage"] g[transform]').count();
 await page.click('.tog:has-text("Phone")'); await page.waitForTimeout(500); ok('type filter toggles');
 // --- incidents -----------------------------------------------------------------------------------------------------------------------
-await page.click('[data-testid="nav-incidents"]'); assert.equal(await page.locator('[data-testid="inc-table"] tbody tr').count(), 12);
+await navTo('incidents'); assert.equal(await page.locator('[data-testid="inc-table"] tbody tr').count(), 12);
 await page.fill('[data-testid="inc-search"]', 'kbc'); assert.ok((await page.locator('[data-testid="inc-table"] tbody tr').count()) >= 2); await page.fill('[data-testid="inc-search"]', '');
 await page.selectOption('select[aria-label="Severity"]', 'MEDIUM'); const med = await page.locator('[data-testid="inc-table"] tbody tr').count(); assert.ok(med >= 1 && med < 12); await page.selectOption('select[aria-label="Severity"]', '');
 await page.fill('[data-testid="id-lookup"]', '90000 11001'); assert.match(await page.textContent('[data-testid="lookup-result"]'), /in 2 records/); ok('table search/filter + format-insensitive identifier lookup (90000 11001 → 2 records)');
 await shot('08-incidents'); await page.fill('[data-testid="id-lookup"]', '98989 12121'); assert.match(await page.textContent('[data-testid="lookup-result"]'), /no record/);
 // --- PDF -----------------------------------------------------------------------------------------------------------------------------
-await page.click('[data-testid="nav-reports"]'); await page.waitForSelector('[data-testid="report-preview"]'); await shot('09-report-preview');
+await navTo('reports'); await page.waitForSelector('[data-testid="report-preview"]'); await shot('09-report-preview');
 const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), page.click('[data-testid="report-pdf"]')]);
 const out = path.join('/tmp/shots', dl.suggestedFilename()); await dl.saveAs(out); const buf = fs.readFileSync(out); assert.equal(buf.slice(0, 5).toString(), '%PDF-'); assert.ok(buf.length > 8000); ok(`PDF downloads (${(buf.length / 1024).toFixed(0)} KB, valid header): ${dl.suggestedFilename()}`);
 // --- history ---------------------------------------------------------------------------------------------------------------------------
-await page.click('[data-testid="nav-history"]'); const hrows = await page.locator('[data-testid="history-table"] tbody tr').count(); assert.ok(hrows >= 4); await shot('10-history');
-await page.reload(); await page.click('[data-testid="nav-history"]'); assert.equal(await page.locator('[data-testid="history-table"] tbody tr').count(), hrows); ok('history persists across reload');
+await navTo('history'); const hrows = await page.locator('[data-testid="history-table"] tbody tr').count(); assert.ok(hrows >= 4); await shot('10-history');
+await page.reload(); await navTo('history'); assert.equal(await page.locator('[data-testid="history-table"] tbody tr').count(), hrows); ok('history persists across reload');
 await page.click('[data-testid="history-table"] tbody tr:first-child .hist-del'); assert.equal(await page.locator('[data-testid="history-table"] tbody tr').count(), hrows - 1); ok('history delete');
 // add to case DB -> next analysis matches it
-await page.click('[data-testid="nav-analyze"]'); await page.click('[data-testid="samples"] button:nth-child(5)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await page.waitForTimeout(1000);
+await navTo('analyze'); await page.click('[data-testid="samples"] button:nth-child(5)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await page.waitForTimeout(1000);
 await page.click('[data-testid="add-case"]'); await page.waitForTimeout(300); assert.match(await page.textContent('.toast'), /Added to case database/);
-await page.click('[data-testid="nav-dashboard"]'); await page.waitForFunction(() => { const v = document.querySelector('[data-testid="kpi-evidence-analyzed"]')?.textContent; return v && v !== '0'; }, null, { timeout: 4000 }); await shot('11-dashboard'); ok('add-to-case-DB + dashboard KPIs reflect real analyses');
-await page.click('[data-testid="nav-settings"]'); await page.waitForTimeout(500); assert.match(await page.textContent('main'), /Level 2/); await shot('12-settings');
+await navTo('dashboard'); await page.waitForFunction(() => { const v = document.querySelector('[data-testid="kpi-evidence-analyzed"]')?.textContent; return v && v !== '0'; }, null, { timeout: 4000 }); await shot('11-dashboard'); ok('add-to-case-DB + dashboard KPIs reflect real analyses');
+await navTo('settings'); await page.waitForTimeout(500); assert.match(await page.textContent('main'), /Level 2/); await shot('12-settings');
 assert.deepEqual(errors, [], errors.join('\n')); ok('no console errors / page errors');
 await browser.close(); srv.close(); console.log('\nUI + security tests passed');

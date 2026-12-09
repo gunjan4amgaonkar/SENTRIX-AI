@@ -290,32 +290,6 @@ html, body, #root { height: 100%; height: 100dvh; }
 }
 /* <<< SENTINEL-PHONE-FIT <<< */
 
-/* >>> SENTINEL-PHONE-FIT >>> */
-@media (max-width: 860px) {
-  html, body, #root { width: 100%; max-width: 100vw; overflow-x: hidden; }
-  .app { grid-template-columns: minmax(0, 1fr); width: 100%; }
-  .main, .scroll, .wrap { width: 100%; max-width: 100%; min-width: 0; }
-  .scroll { padding: 14px 12px calc(88px + env(safe-area-inset-bottom)); overflow-x: hidden; }
-  .grid, .g2, .g3, .g-main { grid-template-columns: minmax(0, 1fr); }
-  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .card, .card-b, .card-h, .lead, .ind, .match { min-width: 0; max-width: 100%; }
-  svg, img, canvas { max-width: 100%; }
-  .mono, .lead b, .trunc, .cat-name, .welcome-bar p, .kpi .foot { overflow-wrap: anywhere; word-break: break-word; }
-  .row.wrap-r { flex-wrap: wrap; }
-  .welcome-bar .row { flex-wrap: wrap; }
-  .welcome-actions { width: 100%; }
-  .welcome-actions .btn { flex: 1 1 140px; }
-  .top { padding: 0 10px; gap: 8px; }
-  .top h1 { font-size: 15px; }
-  .top .sub, .engine-pill { display: none; }
-  .db-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 420px) {
-  .g4 { grid-template-columns: minmax(0, 1fr); }
-  .kpi .val { font-size: 24px; }
-}
-/* <<< SENTINEL-PHONE-FIT <<< */
-
 /* >>> SENTINEL-FIT-V2 >>> */
 .app { grid-template-columns: 236px minmax(0, 1fr); }
 .main, .scroll, .wrap, .grid > *, .g-main > * { min-width: 0; max-width: 100%; }
@@ -331,26 +305,67 @@ html, body, #root { height: 100%; height: 100dvh; }
 .chart-scroll svg { display: block; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
 /* <<< SENTINEL-FIT-V2 <<< */
 
-/* >>> SENTINEL-ICON-RAIL >>> */
-.app { display: block !important; }
-.side { position: fixed !important; top: 0; left: 0; bottom: 0; width: 64px !important; z-index: 30; transform: none !important; padding: 12px 8px !important; overflow-x: hidden; overflow-y: auto; box-shadow: none !important; transition: none !important; }
-.main { margin-left: 64px; width: calc(100% - 64px); }
-.menu-btn, .side-close, .side-scrim, .mobile-nav, .side-foot, .side-promo, .nav-lbl { display: none !important; }
-.brand { padding: 4px 0 14px; justify-content: center; }
-.brand > div:not(.brand-mark) { display: none; }
-.nav { gap: 6px; }
-.nav button { position: relative; justify-content: center; gap: 0; padding: 12px 0; font-size: 0; }
-.nav button svg { width: 20px; height: 20px; }
-.nav .badge { position: absolute; top: 3px; right: 5px; margin: 0; padding: 0 4px; min-width: 15px; height: 15px; line-height: 15px; border-radius: 999px; background: #5b6cff; color: #fff; font-size: 9px; text-align: center; }
-.nav .badge:empty { display: none; }
-.nav button.peek { background: rgba(123, 109, 255, .22); }
-.toast { left: 76px; }
-/* <<< SENTINEL-ICON-RAIL <<< */
+/* >>> SENTINEL-SIDEBAR-NAV >>> */
+@media (min-width: 861px) {
+  .app { display: flex; width: 100%; height: 100%; overflow: hidden; }
+  .side {
+    position: relative; z-index: 30; flex: 0 0 64px; width: 64px; height: 100%; min-height: 0;
+    padding: 14px 10px; display: flex; flex-direction: column; gap: 6px;
+    overflow-x: hidden; overflow-y: auto; box-shadow: none;
+    transition: width 260ms cubic-bezier(.22, 1, .36, 1), flex-basis 260ms cubic-bezier(.22, 1, .36, 1), box-shadow 260ms ease;
+  }
+  .side.expanded { flex: 0 0 236px; width: 236px; box-shadow: 12px 0 36px -18px rgba(4, 4, 24, .85); }
+  .main { flex: 1 1 auto; min-width: 0; width: auto; height: 100%; }
+  .side-foot, .brand > div:not(.brand-mark) { display: none; }
+  .brand { padding: 4px 0 16px; justify-content: flex-start; }
+  .brand-mark { width: 36px; height: 36px; margin-left: 4px; flex: none; }
+  .nav { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .nav button {
+    position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 0;
+    width: 44px; max-width: 100%; height: 44px; padding: 0; border-radius: 12px;
+    border: 1px solid transparent; overflow: hidden;
+    transition: width 260ms cubic-bezier(.22, 1, .36, 1), background-color 180ms ease, border-color 180ms ease, box-shadow 220ms ease, color 180ms ease;
+  }
+  .nav button:hover { color: #fff; background: rgba(123, 109, 255, .18); border-color: rgba(150, 150, 245, .28); }
+  .nav button.on { color: #fff; border-color: transparent; background: linear-gradient(135deg, #5b6cff, #8a6bff); box-shadow: 0 10px 24px -12px #6a5cff; }
+  .nav button.on:hover { filter: brightness(1.08); }
+  .nav button.peek { width: 216px; padding-right: 14px; }
+  .nav button.peek:not(.on) { color: #f3f3ff; background: rgba(123, 109, 255, .22); border-color: rgba(150, 150, 245, .48); box-shadow: 0 10px 24px -14px rgba(91, 108, 255, .7); }
+  .nav button.on.peek { border-color: rgba(255, 255, 255, .32); box-shadow: 0 12px 28px -10px rgba(106, 92, 255, .95); }
+  .nav-ic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; }
+  .nav-ic svg { width: 20px; height: 20px; transition: transform 200ms cubic-bezier(.22, 1, .36, 1); }
+  .nav button:hover .nav-ic svg, .nav button.peek .nav-ic svg { transform: scale(1.07); }
+  .nav-label {
+    opacity: 0; max-width: 0; transform: translateX(-6px); overflow: hidden; white-space: nowrap;
+    font-size: 13px; font-weight: 550; letter-spacing: -.005em; pointer-events: none;
+    transition: opacity 180ms ease, transform 240ms cubic-bezier(.22, 1, .36, 1), max-width 260ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .nav button.peek .nav-label { opacity: 1; max-width: 158px; transform: translateX(0); transition-delay: 35ms; }
+  .nav .badge {
+    position: absolute; top: 3px; left: 41px; right: auto; transform: translateX(-100%); margin: 0; padding: 0 4px;
+    min-width: 15px; height: 15px; line-height: 15px; border-radius: 999px;
+    background: #5b6cff; color: #fff; font-size: 9px; text-align: center; pointer-events: none;
+  }
+  .nav button.on .badge { background: rgba(10, 14, 38, .82); color: #fff; }
+  .nav .badge:empty { display: none; }
+}
 
-/* >>> SENTINEL-RAIL-POLISH >>> */
-.nav-tip { position: fixed; transform: translateY(-50%); z-index: 60; pointer-events: none; padding: 8px 13px; border-radius: 10px; background: #2b2b72; border: 1px solid rgba(150, 150, 245, .4); color: #fff; font: 600 13px/1.3 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .7); animation: tipIn .15s ease-out; }
-.nav-tip::before { content: ""; position: absolute; left: -5px; top: 50%; width: 9px; height: 9px; background: #2b2b72; border-left: 1px solid rgba(150, 150, 245, .4); border-bottom: 1px solid rgba(150, 150, 245, .4); transform: translateY(-50%) rotate(45deg); }
-.nav-tip small { display: block; margin-top: 1px; font-weight: 400; font-size: 11px; color: #a3a5d6; }
-@keyframes tipIn { from { opacity: 0; transform: translate(-4px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
-@media (prefers-reduced-motion: reduce) { .nav-tip { animation: none; } }
-/* <<< SENTINEL-RAIL-POLISH <<< */
+@media (max-width: 860px) {
+  .app { display: block; }
+  .side {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 64px; z-index: 30; transform: none;
+    padding: 12px 10px; overflow-x: hidden; overflow-y: auto; box-shadow: none; transition: none;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .main { margin-left: 64px; width: calc(100% - 64px); }
+  .side-foot, .brand > div:not(.brand-mark), .nav-label { display: none; }
+  .brand { padding: 4px 0 14px; justify-content: center; }
+  .nav { gap: 6px; align-items: center; }
+  .nav button { position: relative; justify-content: center; gap: 0; width: 44px; height: 44px; padding: 0; border-radius: 10px; }
+  .nav-ic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; }
+  .nav-ic svg { width: 20px; height: 20px; }
+  .nav .badge { position: absolute; top: 3px; left: 41px; transform: translateX(-100%); margin: 0; padding: 0 4px; min-width: 15px; height: 15px; line-height: 15px; border-radius: 999px; background: #5b6cff; color: #fff; font-size: 9px; text-align: center; }
+  .nav .badge:empty { display: none; }
+  .toast { left: 76px; right: 12px; }
+}
+/* <<< SENTINEL-SIDEBAR-NAV <<< */
