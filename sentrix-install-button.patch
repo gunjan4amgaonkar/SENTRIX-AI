@@ -1,0 +1,210 @@
+From 3557be7252407cf474688a565c267194814804f7 Mon Sep 17 00:00:00 2001
+From: claude <c@x>
+Date: Thu, 10 Dec 2026 07:41:18 +0000
+Subject: [PATCH] feat: PWA install button (desktop sidebar + mobile bar), SW
+ registration, PNG icons
+
+---
+ build.mjs                |  2 +-
+ index.html               |  2 +-
+ manifest.webmanifest     | 25 ++++++++++++++++++++++---
+ src/main.tsx             |  3 +++
+ src/styles.css           | 21 +++++++++++++++++++++
+ src/ui/App.tsx           |  3 +++
+ src/ui/InstallButton.tsx | 37 +++++++++++++++++++++++++++++++++++++
+ sw.js                    |  2 +-
+ 8 files changed, 89 insertions(+), 6 deletions(-)
+ create mode 100644 src/ui/InstallButton.tsx
+
+diff --git a/build.mjs b/build.mjs
+index 7876df2..0bb386c 100644
+--- a/build.mjs
++++ b/build.mjs
+@@ -14,7 +14,7 @@ const copy = () => {
+   fs.mkdirSync('dist/assets', { recursive: true });
+   fs.copyFileSync('index.html', 'dist/index.html');
+   if (fs.existsSync('manifest.webmanifest')) fs.copyFileSync('manifest.webmanifest', 'dist/manifest.webmanifest');
+-  if (fs.existsSync('icon.svg')) fs.copyFileSync('icon.svg', 'dist/icon.svg');
++  for (const f of ['icon.svg', 'icon-192.png', 'icon-512.png', 'sw.js']) if (fs.existsSync(f)) fs.copyFileSync(f, 'dist/' + f);
+ };
+ if (!serve) { await esbuild.build(opts); copy(); console.log('built -> dist/'); }
+ else {
+diff --git a/index.html b/index.html
+index 60d510d..81578fa 100644
+--- a/index.html
++++ b/index.html
+@@ -14,7 +14,7 @@
+   <meta name="apple-mobile-web-app-title" content="SENTINEL AI" />
+   <title>SENTINEL AI — Suspicious Evidence &amp; Scam Threat Analyzer</title>
+   <link rel="manifest" href="./manifest.webmanifest" />
+-  <link rel="apple-touch-icon" href="./icon.svg" />
++  <link rel="apple-touch-icon" href="./icon-192.png" />
+   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 4v9c0 7-4.5 12-11 15C9.500 27 5 22 5 15V6z' fill='%2300D4FF'/%3E%3C/svg%3E" />
+   <link rel="stylesheet" href="./assets/app.css" />
+ </head>
+diff --git a/manifest.webmanifest b/manifest.webmanifest
+index 6e1a17d..555e443 100644
+--- a/manifest.webmanifest
++++ b/manifest.webmanifest
+@@ -9,11 +9,30 @@
+   "background_color": "#080D18",
+   "theme_color": "#080D18",
+   "icons": [
++    {
++      "src": "./icon-192.png",
++      "sizes": "192x192",
++      "type": "image/png",
++      "purpose": "any"
++    },
++    {
++      "src": "./icon-512.png",
++      "sizes": "512x512",
++      "type": "image/png",
++      "purpose": "any"
++    },
++    {
++      "src": "./icon-512.png",
++      "sizes": "512x512",
++      "type": "image/png",
++      "purpose": "maskable"
++    },
+     {
+       "src": "./icon.svg",
+       "sizes": "any",
+       "type": "image/svg+xml",
+-      "purpose": "any maskable"
++      "purpose": "any"
+     }
+-  ]
+-}
++  ],
++  "id": "./"
++}
+\ No newline at end of file
+diff --git a/src/main.tsx b/src/main.tsx
+index 8e541da..768d1e4 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -2,3 +2,6 @@ import { createRoot } from 'react-dom/client';
+ import { App } from './ui/App';
+ import './styles.css';
+ createRoot(document.getElementById('root')!).render(<App />);
++if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
++  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
++}
+diff --git a/src/styles.css b/src/styles.css
+index 1f13fba..c3dfa81 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -287,3 +287,24 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent
+ .grow-y { transform-box: fill-box; transform-origin: center bottom; animation: growy .9s cubic-bezier(.2,.7,.2,1) both; } @keyframes growy { from { transform: scaleY(0); } }
+ .fade-in { animation: fadein .5s ease both; } @keyframes fadein { from { opacity: 0; } }
+ @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
++
++/* ---------- install button (PWA) ---------- */
++.install-side { margin-top: 8px; }
++.install-side .install-btn { width: 100%; justify-content: center; min-height: 40px; box-shadow: 0 0 18px rgba(0, 212, 255, .28); }
++.install-hint { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel2); font-size: 12px; color: var(--muted); }
++.install-bar { display: none; }
++@media (max-width: 860px) {
++  .install-side { display: none; }
++  .install-bar {
++    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
++    position: fixed; left: 10px; right: 10px; z-index: 19;
++    bottom: calc(66px + env(safe-area-inset-bottom));
++    padding: 8px; border-radius: 14px; border: 1px solid rgba(0, 212, 255, .38);
++    background: rgba(13, 20, 36, .96); backdrop-filter: blur(16px);
++    box-shadow: 0 0 22px rgba(0, 212, 255, .22), 0 10px 30px rgba(0, 0, 0, .5);
++  }
++  .install-bar .install-btn { flex: 1; min-height: 44px; }
++  .install-bar .install-x { min-width: 44px; min-height: 44px; }
++  .install-bar .install-hint { flex: 1 1 100%; margin: 0; }
++}
++@media print { .install { display: none !important; } }
+diff --git a/src/ui/App.tsx b/src/ui/App.tsx
+index 28370ce..42903b9 100644
+--- a/src/ui/App.tsx
++++ b/src/ui/App.tsx
+@@ -9,6 +9,7 @@ import { Incidents } from './Incidents';
+ import { History } from './History';
+ import { Reports } from './Reports';
+ import { Settings } from './Settings';
++import { InstallButton } from './InstallButton';
+ 
+ const NAV: { id: Route; label: string; short: string; icon: React.ReactNode }[] = [
+   { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: <LuLayoutDashboard size={17} /> },
+@@ -39,6 +40,7 @@ export function App() {
+         </div>
+         <nav className="nav">{NAV.map(n => <button key={n.id} className={s.route === n.id ? 'on' : ''} onClick={() => go(n.id)} aria-current={s.route === n.id ? 'page' : undefined} data-testid={`nav-${n.id}`}>{n.icon}{n.label}<span className="badge">{badge(n.id)}</span></button>)}</nav>
+         <div className="side-foot"><div className="row"><span style={{ width: 8, height: 8, borderRadius: 8, background: '#34d399', boxShadow: '0 0 8px #34d399' }} /><b style={{ fontSize: 12.5 }}>Local-only analysis</b></div><div style={{ marginTop: 4 }}>Evidence never leaves this browser. Case data is synthetic demo intelligence.</div></div>
++        <InstallButton variant="side" />
+       </aside>
+       <div className="main">
+         <header className="top">
+@@ -53,6 +55,7 @@ export function App() {
+           {s.route === 'dashboard' && <Dashboard />}{s.route === 'analyze' && <Analyze />}{s.route === 'network' && <Network />}{s.route === 'incidents' && <Incidents />}
+           {s.route === 'history' && <History />}{s.route === 'reports' && <Reports />}{s.route === 'settings' && <Settings />}
+         </main>
++        <InstallButton variant="bar" />
+         <nav className="mobile-nav" aria-label="Mobile quick navigation">
+           {MOBILE_TABS.map(id => {
+             const n = NAV.find(x => x.id === id)!;
+diff --git a/src/ui/InstallButton.tsx b/src/ui/InstallButton.tsx
+new file mode 100644
+index 0000000..51f507d
+--- /dev/null
++++ b/src/ui/InstallButton.tsx
+@@ -0,0 +1,37 @@
++import { useEffect, useState } from 'react';
++import { LuDownload, LuX } from 'react-icons/lu';
++
++type DeferredPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
++
++let deferred: DeferredPrompt | null = null;
++const listeners = new Set<() => void>();
++const notify = () => listeners.forEach(l => l());
++if (typeof window !== 'undefined') {
++  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e as DeferredPrompt; notify(); });
++  window.addEventListener('appinstalled', () => { deferred = null; notify(); });
++}
++
++const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
++const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
++
++/** Install button. variant "side" = desktop sidebar bottom, "bar" = mobile bottom bar (CSS decides which one is visible). */
++export function InstallButton({ variant }: { variant: 'side' | 'bar' }) {
++  const [, force] = useState(0);
++  const [hint, setHint] = useState(false);
++  const [dismissed, setDismissed] = useState(false);
++  useEffect(() => { const l = () => force(n => n + 1); listeners.add(l); return () => { listeners.delete(l); }; }, []);
++  if (isStandalone() || (variant === 'bar' && dismissed)) return null;
++  const ios = isIOS();
++  if (!deferred && !ios) return null; // browser can't install (yet) -> stay hidden
++  const click = async () => {
++    if (deferred) { const d = deferred; deferred = null; notify(); await d.prompt(); await d.userChoice.catch(() => {}); }
++    else setHint(h => !h);
++  };
++  return (
++    <div className={`install install-${variant}`}>
++      <button className="btn primary install-btn" onClick={click} data-testid={`install-${variant}`}><LuDownload size={16} />Install App</button>
++      {hint && <div className="install-hint">iPhone/iPad: Safari mein <b>Share</b> dabao → <b>Add to Home Screen</b>.</div>}
++      {variant === 'bar' && <button className="btn sm ghost install-x" onClick={() => setDismissed(true)} aria-label="Dismiss install"><LuX size={16} /></button>}
++    </div>
++  );
++}
+diff --git a/sw.js b/sw.js
+index ae96ba7..bf05d4e 100644
+--- a/sw.js
++++ b/sw.js
+@@ -17,6 +17,6 @@ self.addEventListener("fetch", (e) => {
+         caches.open(CACHE).then((c) => c.put(r, copy));
+         return res;
+       })
+-      .catch(() => caches.match(r).then((m) => m || caches.match("/")))
++      .catch(() => caches.match(r).then((m) => m || caches.match("./")))
+   );
+ });
+\ No newline at end of file
+-- 
+2.43.0
+
