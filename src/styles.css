@@ -392,3 +392,24 @@ textarea, .evidence-box { font-family: var(--sx-mono); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* <<< SENTINEL-STITCH <<< */
+
+/* >>> SENTINEL-DBCARD >>> */
+.card.sx-db .card-h { padding: 18px 20px; border-bottom: 0; box-shadow: none; }
+.card.sx-db .card-h .ic { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: rgba(91, 108, 255, .14) !important; border: 1px solid rgba(110, 130, 255, .45); color: #8f9dff; box-shadow: none !important; }
+.card.sx-db .card-b { padding: 0 20px 20px; }
+.card.sx-db .db-stats { border: 1px solid rgba(120, 140, 220, .2); border-radius: 12px; background: rgba(6, 10, 28, .55); padding: 16px 20px; gap: 30px; margin-bottom: 22px !important; }
+.card.sx-db .db-stats b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card.sx-db .tag { font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #8f9bd0; }
+.card.sx-db .sx-short { font-size: 0 !important; }
+.card.sx-db .sx-short::after { content: attr(data-short); font-size: 10.5px; }
+.card.sx-db .pill.sx-short { padding: 4px 10px; }
+.card.sx-db .sx-cathead { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; }
+.card.sx-db .sx-colhead { font-weight: 600; letter-spacing: .12em; }
+.card.sx-db .sx-row { display: grid; grid-template-columns: minmax(120px, 230px) minmax(0, 1fr) 28px 48px; align-items: center; gap: 14px; padding: 10px 0; }
+.card.sx-db .sx-row > :nth-child(1) { grid-column: 1; grid-row: 1; }
+.card.sx-db .sx-row > :nth-child(2) { grid-column: 2; grid-row: 1; position: relative; z-index: 1; height: 6px; border-radius: 6px; align-self: center; filter: hue-rotate(28deg); }
+.card.sx-db .sx-row > :nth-child(3) { grid-column: 3; grid-row: 1; text-align: right; font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; color: #fff; font-variant-numeric: tabular-nums; }
+.card.sx-db .sx-row > .sx-track { grid-column: 2; grid-row: 1; height: 6px; border-radius: 6px; align-self: center; background: rgba(130, 150, 230, .16); }
+.card.sx-db .sx-row > .sx-share { grid-column: 4; grid-row: 1; text-align: right; font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; font-size: 12px; color: #8f9bd0; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .card.sx-db .sx-row { grid-template-columns: minmax(90px, 1fr) minmax(0, 1.2fr) 22px 40px; gap: 8px; } .card.sx-db .db-stats { gap: 18px; padding: 14px; } }
+/* <<< SENTINEL-DBCARD <<< */
