@@ -413,3 +413,36 @@ textarea, .evidence-box { font-family: var(--sx-mono); }
 .card.sx-db .sx-row > .sx-share { grid-column: 4; grid-row: 1; text-align: right; font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; font-size: 12px; color: #8f9bd0; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .card.sx-db .sx-row { grid-template-columns: minmax(90px, 1fr) minmax(0, 1.2fr) 22px 40px; gap: 8px; } .card.sx-db .db-stats { gap: 18px; padding: 14px; } }
 /* <<< SENTINEL-DBCARD <<< */
+
+/* >>> SENTINEL-MOBILE-BOTTOM-NAV >>> */
+/* Mobile only (<=860px): left rail replaced by fixed bottom bar + hamburger sheet. Desktop untouched. */
+.mbar, .mback, .msheet { display: none; }
+@media (max-width: 860px) {
+  .side { display: none !important; }
+  .main { margin-left: 0; width: 100%; }
+  .toast { left: 12px; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom)); }
+  .mbar {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    height: calc(62px + env(safe-area-inset-bottom)); padding: 6px 6px env(safe-area-inset-bottom);
+    border-top: 1px solid rgba(120, 140, 220, .12);
+  }
+  .mbar button, .msheet button { background: none; border: 0; color: var(--muted); }
+  .mbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 0; border-radius: 10px; font-size: 10.5px; line-height: 1.1; }
+  .mbar .mi, .msheet .mi { position: relative; display: grid; place-items: center; width: 40px; height: 28px; border-radius: 10px; }
+  .mbar .mi svg, .msheet .mi svg { width: 19px; height: 19px; }
+  .mbar button.on { color: #fff; }
+  .mbar button.on .mi, .msheet button.on .mi { background: linear-gradient(135deg, #5b6cff, #8a6bff); color: #fff; box-shadow: 0 8px 18px -10px #6a5cff; }
+  .mbar .ml { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .mb-badge { position: absolute; top: -3px; right: 1px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px; background: #5b6cff; color: #fff; font-size: 9px; line-height: 15px; text-align: center; }
+  .mback { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(3, 6, 16, .55); }
+  .msheet {
+    display: flex; flex-direction: column; gap: 4px; position: fixed; left: 10px; right: 10px; z-index: 41;
+    bottom: calc(70px + env(safe-area-inset-bottom)); padding: 8px; border-radius: 14px;
+    background: #0a1022; border: 1px solid rgba(120, 140, 220, .22); box-shadow: 0 -16px 40px -12px rgba(0, 0, 0, .6);
+  }
+  .msheet button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 10px 6px 6px; border-radius: 10px; font-size: 14px; text-align: left; }
+  .msheet button.on { color: #fff; background: rgba(85, 104, 255, .18); }
+  .mb-count { margin-left: auto; font-size: 11px; color: var(--dim); font-family: var(--mono); }
+}
+/* <<< SENTINEL-MOBILE-BOTTOM-NAV <<< */
