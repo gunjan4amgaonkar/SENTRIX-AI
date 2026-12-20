@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield } from 'react-icons/lu';
+import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield, LuMenu } from 'react-icons/lu';
 import { getDb, actions, useStore, syncRouteFromHash } from './store';
 import type { Route } from './store';
 import { Dashboard } from './Dashboard';
@@ -16,12 +16,16 @@ const NAV: { id: Route; label: string; icon: React.ReactNode }[] = [
   { id: 'history', label: 'Evidence History', icon: <LuHistory size={17} /> }, { id: 'reports', label: 'Reports', icon: <LuFileText size={17} /> }, { id: 'settings', label: 'Settings', icon: <LuSettings size={17} /> },
 ];
 const TITLES: Record<Route, string> = { dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', settings: 'Settings' };
+// Mobile only: most-used sections live in the bottom bar, everything else in the hamburger (☰) menu.
+const BOTTOM_IDS: Route[] = ['dashboard', 'analyze', 'history', 'network'];
+const SHORT: Partial<Record<Route, string>> = { dashboard: 'Dashboard', analyze: 'Analyze', history: 'History', network: 'Network' };
 const DESKTOP_MQ = '(min-width: 861px)';
 
 export function App() {
   const s = useStore();
   const [peeked, setPeeked] = useState<Route | null>(null);
   const [desktopNav, setDesktopNav] = useState(() => typeof window !== 'undefined' && window.matchMedia(DESKTOP_MQ).matches);
+  const [menuOpen, setMenuOpen] = useState(false);
   const sideRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -32,6 +36,7 @@ export function App() {
     const onMq = () => {
       setDesktopNav(mq.matches);
       if (!mq.matches) setPeeked(null);
+      if (mq.matches) setMenuOpen(false);
     };
     setDesktopNav(mq.matches);
     mq.addEventListener('change', onMq);
@@ -41,7 +46,14 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => { setPeeked(null); }, [s.route]);
+  useEffect(() => { setPeeked(null); setMenuOpen(false); }, [s.route]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!peeked) return;
@@ -73,6 +85,9 @@ export function App() {
     actions.go(id);
   };
 
+  const bottomNav = NAV.filter(n => BOTTOM_IDS.includes(n.id)).sort((a, b) => BOTTOM_IDS.indexOf(a.id) - BOTTOM_IDS.indexOf(b.id));
+  const menuNav = NAV.filter(n => !BOTTOM_IDS.includes(n.id));
+  const menuActive = menuNav.some(n => n.id === s.route);
   const badge = (id: Route) => id === 'history' ? s.history.length || '' : id === 'incidents' ? getDb().length : '';
   return (
     <div className="app">
@@ -101,6 +116,38 @@ export function App() {
           {s.route === 'history' && <History />}{s.route === 'reports' && <Reports />}{s.route === 'settings' && <Settings />}
         </main>
       </div>
+      <nav className="mbar" aria-label="Primary mobile">
+        {bottomNav.map(n => {
+          const active = s.route === n.id;
+          const b = badge(n.id);
+          return (
+            <button key={n.id} type="button" className={active ? 'on' : undefined} onClick={() => actions.go(n.id)} aria-current={active ? 'page' : undefined} data-testid={`mnav-${n.id}`}>
+              <span className="mi" aria-hidden="true">{n.icon}{b ? <span className="mb-badge">{b}</span> : null}</span>
+              <span className="ml">{SHORT[n.id] ?? n.label}</span>
+            </button>
+          );
+        })}
+        <button type="button" className={menuActive || menuOpen ? 'on' : undefined} onClick={() => setMenuOpen(o => !o)} aria-expanded={menuOpen} aria-haspopup="dialog" aria-label="Open menu" data-testid="mnav-menu">
+          <span className="mi" aria-hidden="true"><LuMenu size={17} /></span>
+          <span className="ml">Menu</span>
+        </button>
+      </nav>
+      {menuOpen && <div className="mback" onClick={() => setMenuOpen(false)} />}
+      {menuOpen && (
+        <div className="msheet" role="dialog" aria-label="More navigation">
+          {menuNav.map(n => {
+            const active = s.route === n.id;
+            const b = badge(n.id);
+            return (
+              <button key={n.id} type="button" className={active ? 'on' : undefined} onClick={() => { setMenuOpen(false); actions.go(n.id); }} aria-current={active ? 'page' : undefined} data-testid={`mmenu-${n.id}`}>
+                <span className="mi" aria-hidden="true">{n.icon}</span>
+                <span className="ml">{n.label}</span>
+                {b ? <span className="mb-count">{b}</span> : null}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {s.toast && <div className="toast" role="status">{s.toast}</div>}
     </div>
   );
