@@ -6,6 +6,7 @@ import { Card, Gauge, Sev, Bar, DnaStrand, TypeIcon, Synthetic, CLASS_LABEL, TYP
 import { NetworkGraph } from './NetworkGraph';
 import { actions, getDb, useStore } from './store';
 import { downloadBlob, downloadReport } from './pdf';
+import { LuSiren } from 'react-icons/lu';
 
 // ---------------------------------------------------------------------------
 // Sandbox: evidence is rendered ONLY as React text nodes (auto-escaped). There is no <a>, no
@@ -141,7 +142,7 @@ function LlmPanel({ a }: { a: AnalysisResult }) {
     <div data-testid="llm-panel">
       <div className="row wrap-r" style={{ marginBottom: 10 }}><span className="pill info"><LuCpu size={12} /> Level 1 · deterministic · in-browser · ACTIVE</span>
         <span className={`pill ${configured ? 'info' : 'neutral'}`}><LuBrain size={12} /> Level 2 · LLM · {configured ? `${h!.llm!.provider} / ${h!.llm!.model}` : 'not configured'}</span></div>
-      {!configured && <div className="notice"><LuInfo size={16} /><div><b>Level 2 is optional and currently off.</b> The analysis above is complete without it. To enable contextual LLM reasoning, start the backend with <span className="mono">ANTHROPIC_API_KEY</span> (or <span className="mono">OPENAI_API_KEY</span>) set. {h?.ok ? '' : 'The backend is not reachable right now.'}</div></div>}
+      {!configured && <div className="notice"><LuInfo size={16} /><div><b>Level 2 is optional and currently off.</b> The analysis above is complete without it. To enable contextual LLM reasoning, set <span className="mono">GEMINI_API_KEY</span> (or <span className="mono">GROQ_API_KEY</span>) on the server. {h?.ok ? '' : 'The Level 2 service is not reachable right now.'}</div></div>}
       {configured && !res && <div className="row"><button className="btn" onClick={() => actions.runLlm(a)}><LuBrain size={15} /> Run Level 2 contextual analysis</button><span className="dim" style={{ fontSize: 12.5 }}>Sends only this message text to your configured LLM provider. Output is validated and can never override Level 1.</span></div>}
       {res && 'error' in res && res.error === '__loading' && <div className="row"><LuRefreshCw className="spin" size={16} /> Asking the model for structured JSON…</div>}
       {res && 'error' in res && res.error !== '__loading' && <div className="notice bad"><LuTriangleAlert size={16} /><div><b>Level 2 unavailable:</b> {res.error}. Level 1 results are unaffected.<div style={{ marginTop: 6 }}><button className="btn sm" onClick={() => actions.runLlm(a)}>Retry</button></div></div></div>}
@@ -177,6 +178,7 @@ export function Results({ a }: { a: AnalysisResult }) {
             <div className="muted" style={{ fontSize: 13 }}>{a.category.others.length ? `Also resembles: ${a.category.others.map(o => `${o.label} (${Math.round(o.share * 100)}%)`).join(' · ')}` : 'Single dominant category'} · {a.score.confidenceReason}</div>
             <div className="row wrap-r" style={{ marginTop: 14 }}>
               <button className="btn primary" onClick={() => downloadReport(a, s.llm[a.id] && !('error' in s.llm[a.id]) ? (s.llm[a.id] as any) : null).catch(e => actions.toast('PDF failed: ' + e))} data-testid="export-pdf"><LuDownload size={15} /> Export PDF report</button>
+              <button className="btn danger" onClick={() => actions.open(a.id, 'emergency')} data-testid="already-paid"><LuSiren size={15} /> I already paid</button>
               <button className="btn" disabled={added} onClick={() => { const err = actions.addToCaseDb(a); actions.toast(err ?? 'Added to case database as an analyst record — future submissions will match against it.'); }} data-testid="add-case"><LuPlus size={15} /> {added ? 'In case database' : 'Add to case database'}</button>
               <button className="btn" onClick={() => downloadBlob(JSON.stringify({ ...a, extraction: undefined }, null, 2), `${a.id}.json`, 'application/json')}><LuFileJson size={15} /> JSON</button>
               <button className="btn ghost" onClick={() => { navigator.clipboard?.writeText(summary()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {}); }}>{copied ? <LuCircleCheck size={15} /> : <LuCopy size={15} />} {copied ? 'Copied' : 'Copy summary'}</button>

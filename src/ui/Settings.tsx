@@ -14,8 +14,8 @@ export function Settings() {
       <div className="grid g2">
         <Card title="Analysis engines" icon={<LuCpu size={16} />}>
           <Row ok label="Level 1 — deterministic engine (in-browser)" detail={`v${ENGINE_VERSION} · ${KB.rules.length} rules · ${KB.orgs.length} organisations · works offline, no API, no network.`} />
-          <Row ok={!!h?.ok} label="Backend service (optional)" detail={h?.ok ? `Connected · engine v${h.engine_version} · ${h.stored_analyses ?? 0} analyses stored server-side.` : 'Not running. The app is fully functional without it. Start with `npm run server` for persistence and Level 2.'} />
-          <Row ok={!!h?.llm?.configured} label="Level 2 — LLM structured extraction (bonus)" detail={h?.llm?.configured ? `Configured: ${h.llm.provider} / ${h.llm.model}. Output is schema-validated; entities must appear verbatim; it can never override Level 1.` : 'Not configured — set ANTHROPIC_API_KEY or OPENAI_API_KEY (and optionally LLM_MODEL) before starting the backend. Nothing is simulated when it is off.'} />
+          <Row ok={!!h?.ok} label="Backend service (optional)" detail={h?.ok ? (h.mode === 'serverless' ? 'Connected · serverless functions (Level 2 proxy). History stays in this browser.' : `Connected · engine v${h.engine_version} · ${h.stored_analyses ?? 0} analyses stored server-side.`) : 'Not running. The app is fully functional without it. Start with `npm run server` for persistence and Level 2.'} />
+          <Row ok={!!h?.llm?.configured} label="Level 2 — LLM structured extraction (bonus)" detail={h?.llm?.configured ? `Configured: ${h.llm.provider} / ${h.llm.model}. Output is schema-validated; entities must appear verbatim; it can never override Level 1.` : 'Not configured — set GEMINI_API_KEY (or GROQ_API_KEY) on the server. Nothing is simulated when it is off.'} />
           <div style={{ marginTop: 12 }}><button className="btn sm" onClick={() => actions.checkBackend()}><LuRefreshCw size={14} /> Re-check backend</button></div>
         </Card>
         <Card title="Security sandbox" icon={<LuLock size={16} />}>

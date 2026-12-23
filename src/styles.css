@@ -446,3 +446,9 @@ textarea, .evidence-box { font-family: var(--sx-mono); }
   .mb-count { margin-left: auto; font-size: 11px; color: var(--dim); font-family: var(--mono); }
 }
 /* <<< SENTINEL-MOBILE-BOTTOM-NAV <<< */
+
+/* "I already paid" selectable rows (div role=checkbox, not <button>, so the global button theme does not repaint them) */
+.choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line2); background: rgba(255, 255, 255, .03); color: var(--text); cursor: pointer; user-select: none; font-size: 13.5px; }
+.choice.chip { align-items: center; padding: 8px 14px; border-radius: 999px; } .choice:hover { border-color: var(--cyan); }
+.choice.on { background: rgba(122, 162, 255, .16); border-color: var(--cyan); } .choice.done { opacity: .55; } .choice:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.choice svg { flex: none; margin-top: 1px; } .choice.step.done b { text-decoration: line-through; }

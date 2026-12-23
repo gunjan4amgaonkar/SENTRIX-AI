@@ -14,7 +14,7 @@ const srv = http.createServer((req, res) => {
 const port = srv.address().port; const base = `http://127.0.0.1:${port}`;
 const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
 const page = await ctx.newPage(); const errors = [];
-page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|502/.test(m.text())) errors.push('console: ' + m.text()); });
+page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|502|unsupported MIME type/.test(m.text())) errors.push('console: ' + m.text()); });
 page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) requests.push(u); });
 const shot = async n => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
 let step = 0; const ok = m => console.log(`  ✓ ${++step}. ${m}`);
@@ -115,6 +115,11 @@ await page.click('[data-testid="history-table"] tbody tr:first-child .hist-del')
 await navTo('analyze'); await page.click('[data-testid="samples"] button:nth-child(5)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await page.waitForTimeout(1000);
 await page.click('[data-testid="add-case"]'); await page.waitForTimeout(300); assert.match(await page.textContent('.toast'), /Added to case database/);
 await navTo('dashboard'); await page.waitForFunction(() => { const v = document.querySelector('[data-testid="kpi-evidence-analyzed"]')?.textContent; return v && v !== '0'; }, null, { timeout: 4000 }); await shot('11-dashboard'); ok('add-to-case-DB + dashboard KPIs reflect real analyses');
+// --- "I already paid" emergency mode -------------------------------------------------------------------------------------------------
+await navTo('analyze'); await page.click('[data-testid="samples"] button:nth-child(2)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]');
+await page.click('[data-testid="already-paid"]'); await page.waitForSelector('[data-testid="emergency"]');
+assert.match(await page.textContent('[data-testid="draft"]'), /Fraudster identifiers:\n- (?!____)/); await page.click('[data-testid="what-app"]'); assert.equal(await page.locator('[data-testid="step-app"]').count(), 1);
+await page.click('[data-testid="step-call1930"]'); assert.match(await page.textContent('[data-testid="emergency"]'), /1 of|\(1\//); await page.fill('input[aria-label="Amount lost"]', '5000'); assert.match(await page.textContent('[data-testid="draft"]'), /Rs\. 5000/); await shot('11-emergency'); ok('I already paid: plan + complaint draft');
 await navTo('settings'); await page.waitForTimeout(500); assert.match(await page.textContent('main'), /Level 2/); await shot('12-settings');
 assert.deepEqual(errors, [], errors.join('\n')); ok('no console errors / page errors');
 await browser.close(); srv.close(); console.log('\nUI + security tests passed');

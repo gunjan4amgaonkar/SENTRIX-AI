@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield, LuMenu } from 'react-icons/lu';
+import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield, LuMenu, LuSiren } from 'react-icons/lu';
 import { getDb, actions, useStore, syncRouteFromHash } from './store';
 import type { Route } from './store';
 import { Dashboard } from './Dashboard';
@@ -9,13 +9,14 @@ import { Incidents } from './Incidents';
 import { History } from './History';
 import { Reports } from './Reports';
 import { Settings } from './Settings';
+import { Emergency } from './Emergency';
 
 const NAV: { id: Route; label: string; icon: React.ReactNode }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: <LuLayoutDashboard size={17} /> }, { id: 'analyze', label: 'Analyze Evidence', icon: <LuRadar size={17} /> },
   { id: 'network', label: 'Scam DNA Network', icon: <LuNetwork size={17} /> }, { id: 'incidents', label: 'Incident Intelligence', icon: <LuDatabase size={17} /> },
-  { id: 'history', label: 'Evidence History', icon: <LuHistory size={17} /> }, { id: 'reports', label: 'Reports', icon: <LuFileText size={17} /> }, { id: 'settings', label: 'Settings', icon: <LuSettings size={17} /> },
+  { id: 'history', label: 'Evidence History', icon: <LuHistory size={17} /> }, { id: 'reports', label: 'Reports', icon: <LuFileText size={17} /> }, { id: 'emergency', label: 'I Already Paid', icon: <LuSiren size={17} /> }, { id: 'settings', label: 'Settings', icon: <LuSettings size={17} /> },
 ];
-const TITLES: Record<Route, string> = { dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', settings: 'Settings' };
+const TITLES: Record<Route, string> = { dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', emergency: 'I Already Paid', settings: 'Settings' };
 // Mobile only: most-used sections live in the bottom bar, everything else in the hamburger (☰) menu.
 const BOTTOM_IDS: Route[] = ['dashboard', 'analyze', 'history', 'network'];
 const SHORT: Partial<Record<Route, string>> = { dashboard: 'Dashboard', analyze: 'Analyze', history: 'History', network: 'Network' };
@@ -113,7 +114,7 @@ export function App() {
           <span className={`pill ${s.health?.ok ? 'info' : 'neutral'}`}>BACKEND · {s.health?.ok ? 'ONLINE' : 'OFFLINE'}</span></header>
         <main className="scroll" id="main">
           {s.route === 'dashboard' && <Dashboard />}{s.route === 'analyze' && <Analyze />}{s.route === 'network' && <Network />}{s.route === 'incidents' && <Incidents />}
-          {s.route === 'history' && <History />}{s.route === 'reports' && <Reports />}{s.route === 'settings' && <Settings />}
+          {s.route === 'history' && <History />}{s.route === 'reports' && <Reports />}{s.route === 'emergency' && <Emergency />}{s.route === 'settings' && <Settings />}
         </main>
       </div>
       <nav className="mbar" aria-label="Primary mobile">

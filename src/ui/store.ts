@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react';
 import seed from '../../shared/incidents.json';
-import { analyze, recordFromAnalysis } from '../engine';
+import { analyze, recordFromAnalysis, KB } from '../engine';
 import type { AnalysisResult, IncidentRecord } from '../engine';
 import * as api from './api';
 import type { LlmResult, Health } from './api';
 
 export const SEED = seed as unknown as IncidentRecord[];
-export type Route = 'dashboard' | 'analyze' | 'network' | 'incidents' | 'history' | 'reports' | 'settings';
+export type Route = 'dashboard' | 'analyze' | 'network' | 'incidents' | 'history' | 'reports' | 'emergency' | 'settings';
 export interface State {
   route: Route; history: AnalysisResult[]; analyst: IncidentRecord[]; currentId: string | null;
   health: Health | null; healthChecked: boolean; llm: Record<string, LlmResult | { error: string }>; toast: string | null;
@@ -58,11 +58,11 @@ export const actions = {
   async checkBackend() { const h = await api.health(); set({ health: h, healthChecked: true }); },
   async runLlm(r: AnalysisResult) {
     set({ llm: { ...state.llm, [r.id]: { error: '__loading' } } });
-    try { const res = await api.llmEnrich(r.original); set({ llm: { ...state.llm, [r.id]: res } }, true); }
+    try { const res = await api.llmEnrich(r.original, { entities: r.entities.map(e => ({ type: e.type, value: e.value, raw: e.raw })), categories: Object.keys(KB.categories), baseCategory: r.category.primary.id }); set({ llm: { ...state.llm, [r.id]: res } }, true); }
     catch (e: any) { set({ llm: { ...state.llm, [r.id]: { error: String(e?.message || e) } } }); }
   },
 };
 export function syncRouteFromHash() {
   const h = location.hash.replace(/^#\//, '') as Route;
-  if (['dashboard', 'analyze', 'network', 'incidents', 'history', 'reports', 'settings'].includes(h) && h !== state.route) set({ route: h });
+  if (['dashboard', 'analyze', 'network', 'incidents', 'history', 'reports', 'emergency', 'settings'].includes(h) && h !== state.route) set({ route: h });
 }
