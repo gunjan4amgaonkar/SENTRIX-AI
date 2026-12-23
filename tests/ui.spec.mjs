@@ -115,6 +115,9 @@ await page.click('[data-testid="history-table"] tbody tr:first-child .hist-del')
 await navTo('analyze'); await page.click('[data-testid="samples"] button:nth-child(5)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await page.waitForTimeout(1000);
 await page.click('[data-testid="add-case"]'); await page.waitForTimeout(300); assert.match(await page.textContent('.toast'), /Added to case database/);
 await navTo('dashboard'); await page.waitForFunction(() => { const v = document.querySelector('[data-testid="kpi-evidence-analyzed"]')?.textContent; return v && v !== '0'; }, null, { timeout: 4000 }); await shot('11-dashboard'); ok('add-to-case-DB + dashboard KPIs reflect real analyses');
+// --- share target: /?text=... opens the app and analyzes the shared message straight away ----------------------------------------------
+{ const sp = await ctx.newPage(); await sp.goto(base + '/?title=Alert&text=' + encodeURIComponent('SBI KYC expired! Pay Rs 10 now to keep account active: hxxp://sbi-kyc-update[.]in/pay or send to kyc.sbi@okaxis. Call +91 90000 11001 immediately.'));
+  await sp.waitForSelector('[data-testid="results"]', { timeout: 15000 }); assert.equal(new URL(sp.url()).search, ''); assert.match(await sp.textContent('[data-testid="results"]'), /HIGH|MEDIUM/); ok('share target: shared text analyzed on open, URL cleaned'); await sp.close(); }
 // --- "I already paid" emergency mode -------------------------------------------------------------------------------------------------
 await navTo('analyze'); await page.click('[data-testid="samples"] button:nth-child(2)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]');
 await page.click('[data-testid="already-paid"]'); await page.waitForSelector('[data-testid="emergency"]');

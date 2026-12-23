@@ -10,7 +10,7 @@ const opts = {
   outdir: 'dist', bundle: true, format: 'iife', target: 'es2020', jsx: 'automatic', loader: { '.json': 'json' },
   minify: !serve, sourcemap: serve, logLevel: 'info', define: { 'process.env.NODE_ENV': serve ? '"development"' : '"production"' },
 };
-const STATIC = ['sentinel-theme.css', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'icon-192.png', 'icon-512.png']; // referenced by index.html / the PWA manifest; copied only if present
+const STATIC = ['sentinel-theme.css', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']; // referenced by index.html / the PWA manifest; copied only if present
 const copy = () => { fs.mkdirSync('dist/assets', { recursive: true }); fs.copyFileSync('index.html', 'dist/index.html'); for (const f of STATIC) if (fs.existsSync(f)) fs.copyFileSync(f, path.join('dist', f)); };
 if (!serve) { await esbuild.build(opts); copy(); console.log('built -> dist/'); }
 else {
