@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield, LuMenu, LuSiren } from 'react-icons/lu';
+import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield, LuMenu, LuSiren, LuDownload, LuSun, LuMoon } from 'react-icons/lu';
 import { getDb, actions, useStore, syncRouteFromHash } from './store';
 import type { Route } from './store';
 import { Dashboard } from './Dashboard';
@@ -10,6 +10,8 @@ import { History } from './History';
 import { Reports } from './Reports';
 import { Settings } from './Settings';
 import { Emergency } from './Emergency';
+import { installApp, useInstalled } from '../installbtn';
+import { toggleTheme, useTheme } from '../theme';
 
 const NAV: { id: Route; label: string; icon: React.ReactNode }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: <LuLayoutDashboard size={17} /> }, { id: 'analyze', label: 'Analyze Evidence', icon: <LuRadar size={17} /> },
@@ -23,7 +25,7 @@ const SHORT: Partial<Record<Route, string>> = { dashboard: 'Dashboard', analyze:
 const DESKTOP_MQ = '(min-width: 861px)';
 
 export function App() {
-  const s = useStore();
+  const s = useStore(); const isInstalled = useInstalled(); const theme = useTheme();
   const [peeked, setPeeked] = useState<Route | null>(null);
   const [desktopNav, setDesktopNav] = useState(() => typeof window !== 'undefined' && window.matchMedia(DESKTOP_MQ).matches);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -111,7 +113,9 @@ export function App() {
       <div className="main">
         <header className="top"><h1>{TITLES[s.route]}</h1><span className="sub">PS 02 · Suspicious Evidence &amp; Scam Threat Analyzer</span><span className="sp" />
           <span className="pill info" title="Level 1 engine runs in your browser">ENGINE · IN-BROWSER</span>
-          <span className={`pill ${s.health?.ok ? 'info' : 'neutral'}`}>BACKEND · {s.health?.ok ? 'ONLINE' : 'OFFLINE'}</span></header>
+          <span className={`pill ${s.health?.ok ? 'info' : 'neutral'}`}>BACKEND · {s.health?.ok ? 'ONLINE' : 'OFFLINE'}</span>
+          {!isInstalled && <button type="button" className="hbtn" data-testid="install-btn" onClick={() => { void installApp(); }} title="Install SENTINEL AI as an app"><LuDownload size={15} /><span className="hbtn-t">Install app</span></button>}
+          <button type="button" className="hbtn ghost" data-testid="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Light theme' : 'Dark theme'}>{theme === 'dark' ? <LuSun size={16} /> : <LuMoon size={16} />}</button></header>
         <main className="scroll" id="main">
           {s.route === 'dashboard' && <Dashboard />}{s.route === 'analyze' && <Analyze />}{s.route === 'network' && <Network />}{s.route === 'incidents' && <Incidents />}
           {s.route === 'history' && <History />}{s.route === 'reports' && <Reports />}{s.route === 'emergency' && <Emergency />}{s.route === 'settings' && <Settings />}
