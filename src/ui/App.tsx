@@ -95,7 +95,7 @@ export function App() {
   return (
     <div className="app">
       <aside ref={sideRef} className={`side${desktopNav && peeked ? ' expanded' : ''}`} aria-label="Primary">
-        <div className="brand"><div className="brand-mark"><LuShield size={19} /></div><div><b>SENTINEL</b><small>SCAM EVIDENCE INTELLIGENCE</small></div></div>
+        <div className="brand"><div className="brand-mark"><img src="icon-192.png" alt="SENTINEL AI logo" width="40" height="40" /></div><div><b>SENTINEL</b><small>SCAM EVIDENCE INTELLIGENCE</small></div></div>
         <nav className="nav">{NAV.map(n => {
           const active = s.route === n.id;
           const isPeek = desktopNav && peeked === n.id;

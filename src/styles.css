@@ -525,3 +525,17 @@ html[data-theme="light"] .card .cat-name, html[data-theme="light"] .card.sx-db .
 html[data-theme="light"] .card .cat-num, html[data-theme="light"] .card.sx-db .sx-row .cat-num { color: #14203d !important; opacity: 1 !important; }
 /* dashboard category chart is an SVG with inline fills */
 html[data-theme="light"] svg[aria-label="Incidents by category"] text { fill: #2a3659 !important; }
+
+/* ---- left bar: visible logo + outlined nav icons (override the global violet button theme) ---- */
+.side .brand-mark { width: 42px; height: 42px; padding: 0; background: transparent !important; border: 0 !important; box-shadow: 0 8px 22px -8px rgba(106, 92, 255, .9) !important; border-radius: 12px; overflow: hidden; margin-left: 0; }
+.side .brand-mark img { width: 100%; height: 100%; display: block; border-radius: 12px; }
+@media (min-width: 861px) { .side .brand { justify-content: center; } }
+.side .nav button { background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important; color: #a3afdc !important; }
+.side .nav button .nav-ic svg { stroke-width: 1.8; }
+.side .nav button:hover { background: rgba(111, 125, 255, .14) !important; color: #fff !important; border-color: rgba(130, 150, 255, .3) !important; }
+.side .nav button.on { background: linear-gradient(135deg, #5b6cff, #8a6bff) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 10px 22px -10px #6a5cff !important; }
+.side .nav button.peek:not(.on) { background: rgba(111, 125, 255, .2) !important; color: #fff !important; }
+html[data-theme="light"] .side .nav button { color: #5a678c !important; }
+html[data-theme="light"] .side .nav button:hover { background: rgba(95, 110, 235, .12) !important; color: #2a3659 !important; border-color: rgba(95, 110, 235, .3) !important; }
+html[data-theme="light"] .side .nav button.on { color: #fff !important; background: linear-gradient(135deg, #5b6cff, #8a6bff) !important; }
+html[data-theme="light"] .side .nav button.peek:not(.on) { color: #2a3659 !important; background: rgba(95, 110, 235, .16) !important; }
