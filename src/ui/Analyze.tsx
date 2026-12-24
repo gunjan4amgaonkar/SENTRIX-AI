@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuClipboardPaste, LuEraser, LuRadar, LuSparkles, LuCpu, LuBrain, LuLock, LuCircleCheck, LuTriangleAlert, LuInfo } from 'react-icons/lu';
+import { LuClipboardPaste, LuEraser, LuImagePlus, LuRadar, LuSparkles, LuCpu, LuBrain, LuLock, LuCircleCheck, LuTriangleAlert, LuInfo } from 'react-icons/lu';
 import samples from '../../shared/samples.json';
 import { validateInput, MAX_INPUT } from '../engine';
 import { Card } from './kit';
 import { Results } from './Results';
 import { actions, useStore } from './store';
+import { llmOcr } from './api';
 
 const STAGES = ['Normalizing & re-fanging input', 'Extracting entities (contact · financial · web · impersonated)', 'Scoring threat indicators', 'Matching against case database', 'Deriving Scam DNA & campaign links'];
 const SAMPLES = samples as { id: string; title: string; channel: string; tag: string; text: string }[];
@@ -23,6 +24,27 @@ export function Analyze() {
     let i = 0; const iv = setInterval(() => { i++; setStage(i); if (i >= STAGES.length) { clearInterval(iv); setTimeout(() => { setBusy(false); resRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 180); } }, 150);
   };
   useEffect(() => { if (s.autorun) { actions.consumeAutorun(); run(s.draft); } /* eslint-disable-next-line */ }, [s.autorun]);
+
+  const fileRef = useRef<HTMLInputElement>(null); const [reading, setReading] = useState(false); const [thumb, setThumb] = useState<string | null>(null);
+  // Screenshot -> downscale in the browser (max 1600px JPEG) -> Gemini vision transcribes it -> text lands in the box -> normal Level-1 analysis.
+  const readImage = async (file: File | undefined) => {
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) { actions.toast('Please choose a JPG, PNG or WebP image.'); return; }
+    if (file.size > 12 * 1024 * 1024) { actions.toast('That image is too large (max 12 MB).'); return; }
+    setReading(true); setErr(null);
+    try {
+      const dataUrl: string = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = () => rej(new Error('Could not read the file')); fr.readAsDataURL(file); });
+      const img: HTMLImageElement = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('That file is not a readable image')); im.src = dataUrl; });
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)); const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); if (!cx) throw new Error('Image processing is not available');
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+      const jpeg = cv.toDataURL('image/jpeg', 0.85); setThumb(jpeg);
+      const r = await llmOcr(jpeg.slice(jpeg.indexOf(',') + 1), 'image/jpeg');
+      const joined = (text.trim() ? text.trim() + '\n\n' : '') + r.text; actions.setDraft(joined.slice(0, MAX_INPUT * 2)); setActive(null);
+      actions.toast('Text read from the screenshot. Check it, then press Analyze Evidence.');
+    } catch (e) { setThumb(null); setErr(e instanceof Error ? e.message : 'Could not read the screenshot.'); }
+    finally { setReading(false); if (fileRef.current) fileRef.current.value = ''; }
+  };
 
   const paste = async () => { try { const t = await navigator.clipboard.readText(); if (t) { actions.setDraft(t.slice(0, MAX_INPUT * 2)); setActive(null); } else actions.toast('Clipboard is empty.'); } catch { actions.toast('Clipboard access was blocked — paste with Ctrl/⌘+V instead.'); } };
 
@@ -46,8 +68,13 @@ export function Analyze() {
           <div className="row wrap-r" style={{ marginTop: 14 }}>
             <button className="btn primary" onClick={() => run(text)} disabled={busy} data-testid="analyze-btn"><LuSparkles size={15} /> {busy ? 'Analyzing…' : 'Analyze Evidence'}</button>
             <button className="btn" onClick={paste} data-testid="paste-btn"><LuClipboardPaste size={15} /> Paste</button>
+            <button className="btn" onClick={() => fileRef.current?.click()} disabled={reading} data-testid="upload-btn"><LuImagePlus size={15} /> {reading ? 'Reading screenshot…' : 'Upload screenshot'}</button>
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden data-testid="upload-input" onChange={e => { void readImage(e.target.files?.[0]); }} />
             <button className="btn ghost" onClick={() => { actions.setDraft(''); setActive(null); setErr(null); setTouched(false); }} disabled={!text} data-testid="clear-btn"><LuEraser size={15} /> Clear</button>
           </div>
+          <div className="notice" style={{ marginTop: 10 }} data-testid="upload-note"><LuInfo size={16} /><div>
+            {thumb && <img src={thumb} alt="Uploaded screenshot preview" style={{ float: 'right', width: 56, height: 56, objectFit: 'cover', borderRadius: 8, marginLeft: 10 }} />}
+            <b>Screenshot upload is optional.</b> It sends the image to Google Gemini only to read the text (it is not stored and no link in it is ever opened). Pasting text stays 100% in your browser.</div></div>
           <div className="divider" />
           <div className="tag" style={{ marginBottom: 8 }}>Sample evidence (synthetic)</div>
           <div className="samples" data-testid="samples">

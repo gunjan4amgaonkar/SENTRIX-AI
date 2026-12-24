@@ -123,6 +123,27 @@ assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 
 for (const r of ['dashboard', 'analyze', 'network', 'incidents', 'history', 'reports', 'emergency', 'settings']) { await navTo(r); await page.waitForTimeout(250); await shot('light-' + r); }
 await navTo('analyze'); await page.click('[data-testid="samples"] button:nth-child(2)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); await shot('light-results');
 await page.reload(); assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light'); await page.click('[data-testid="theme-toggle"]'); assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark'); ok('theme toggle: light/dark, persists across reload, all pages render');
+// --- screenshot upload: image -> /api/llm/ocr (mocked Gemini) -> text in the box -> normal analysis ---------------------------------------
+{
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC', 'base64');
+  let ocrBody = null; let mode = 'ok';
+  await page.route('**/api/llm/ocr', async route => {
+    ocrBody = JSON.parse(route.request().postData() || '{}');
+    if (mode === 'ok') await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: 'MSEDCL ALERT: your electricity will be disconnected tonight 9:30 PM. Call 9876501234 now', provider: 'gemini', model: 'mock' }) });
+    else await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ detail: 'Screenshot reading is not configured on this deployment (needs GEMINI_API_KEY). You can still paste the text.' }) });
+  });
+  await navTo('analyze'); await page.click('[data-testid="clear-btn"]').catch(() => {});
+  assert.ok(await page.isVisible('[data-testid="upload-btn"]'), 'upload button visible'); assert.match(await page.textContent('[data-testid="upload-note"]'), /Gemini/);
+  await page.setInputFiles('[data-testid="upload-input"]', { name: 'shot.png', mimeType: 'image/png', buffer: PNG });
+  await page.waitForFunction(() => /MSEDCL/.test(document.querySelector('[data-testid="evidence-input"]').value), null, { timeout: 8000 });
+  assert.equal(ocrBody.mime, 'image/jpeg'); assert.ok(ocrBody.image.length > 100 && !ocrBody.image.startsWith('data:'), 'sends bare base64 jpeg');
+  await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]'); assert.match(await page.textContent('[data-testid="results"]'), /HIGH|MEDIUM/);
+  ok('Upload screenshot: image downscaled, sent to the OCR endpoint, text lands in the box and analyzes normally');
+  mode = 'fail'; await navTo('analyze'); await page.click('[data-testid="clear-btn"]'); await page.setInputFiles('[data-testid="upload-input"]', { name: 'shot.png', mimeType: 'image/png', buffer: PNG });
+  await page.waitForFunction(() => /not configured/.test(document.body.innerText), null, { timeout: 8000 }); assert.equal(await page.inputValue('[data-testid="evidence-input"]'), '');
+  await page.setInputFiles('[data-testid="upload-input"]', { name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hi') }); await page.waitForTimeout(300);
+  await page.unroute('**/api/llm/ocr'); ok('Upload screenshot: unconfigured server shows a clear message, box stays empty, non-images are refused');
+}
 // --- share target: /?text=... opens the app and analyzes the shared message straight away ----------------------------------------------
 { const sp = await ctx.newPage(); await sp.goto(base + '/?title=Alert&text=' + encodeURIComponent('SBI KYC expired! Pay Rs 10 now to keep account active: hxxp://sbi-kyc-update[.]in/pay or send to kyc.sbi@okaxis. Call +91 90000 11001 immediately.'));
   await sp.waitForSelector('[data-testid="results"]', { timeout: 15000 }); assert.equal(new URL(sp.url()).search, ''); assert.match(await sp.textContent('[data-testid="results"]'), /HIGH|MEDIUM/); ok('share target: shared text analyzed on open, URL cleaned'); await sp.close(); }

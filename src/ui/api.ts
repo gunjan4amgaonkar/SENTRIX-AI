@@ -18,3 +18,4 @@ export interface EnrichContext { entities: { type: string; value: string; raw: s
 export const llmEnrich = (text: string, ctx?: EnrichContext) => j<LlmResult>('/api/llm/enrich', { method: 'POST', body: JSON.stringify({ text, ...ctx }) }, 60000);
 export const syncHistory = (r: AnalysisResult) => j('/api/history', { method: 'POST', body: JSON.stringify({ id: r.id, text: r.original, result: slim(r) }) }, 4000);
 const slim = (r: AnalysisResult) => ({ id: r.id, severity: r.score.severity, score: r.score.total, category: r.category.primary.id, entities: r.entities.map(e => ({ type: e.type, value: e.value })), matches: r.matches.map(m => ({ id: m.incident.id, confidence: m.confidence, kind: m.kind })) });
+export const llmOcr = (image: string, mime: string) => j<{ text: string; provider: string; model: string }>('/api/llm/ocr', { method: 'POST', body: JSON.stringify({ image, mime }) }, 60000);
