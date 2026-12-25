@@ -1,0 +1,44 @@
+name: Build Android Auto-Guard APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'shared/knowledge.json', 'scripts/gen-android-rules.py', '.github/workflows/android-apk.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate scam rules from the shared knowledge base
+        run: python3 scripts/gen-android-rules.py
+      - name: Check the phone scorer against the web engine's golden messages
+        run: |
+          python3 - <<'PY'
+          import json
+          g=json.load(open('shared/golden.json',encoding='utf-8'))
+          open('/tmp/golden.tsv','w',encoding='utf-8').write(''.join(f"{x['name']}\t{x['expect']['severity']}\t{x['expect']['total']}\t{x['text'].replace(chr(10),'\\n')}\n" for x in g))
+          PY
+          mkdir /tmp/jc
+          javac -d /tmp/jc android/app/src/main/java/com/sentinel/guard/Rules.java android/app/src/main/java/com/sentinel/guard/Scorer.java android/tools/ScorerCheck.java
+          java -cp /tmp/jc ScorerCheck /tmp/golden.tsv
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build debug APK
+        run: gradle -p android assembleDebug --no-daemon
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SentinelGuard.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: SentinelGuard-apk, path: SentinelGuard.apk }
+      - name: Publish to a download page (Releases > android-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Sentinel Guard (Android APK)
+          body: "Latest debug build of the Sentinel Auto-Guard Android app. Download SentinelGuard.apk on your phone and install it (allow 'install unknown apps' for your browser when asked)."
+          files: SentinelGuard.apk
+          prerelease: true

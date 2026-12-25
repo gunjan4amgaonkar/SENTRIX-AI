@@ -166,3 +166,11 @@ Team **AKATSUKI X**. Add per-member contributions here before submission.
 Image/QR/screenshot ingestion (OCR), voice-call transcript analysis, federated sharing of DNA codes between banks/cyber cells, live threat-feed enrichment, takedown/report-to-1930 workflow, and more regional languages.
 ## Setup Instructions
 Clone the repository and follow the steps to run the project.
+## Android Auto-Guard (optional companion app)
+
+The web app protects people who open it. **Auto-Guard** protects people who never would: an Android app that watches new SMS / WhatsApp notifications, checks them **on the phone** with the same scam rules as the web engine (`shared/knowledge.json`), and raises a warning notification — *"Likely scam: Electricity disconnection threat. Tap to verify with Sentinel"*. Tapping it opens the full analysis (risk report, Scam DNA Network, "I already paid" help) with the message already filled in.
+
+- Source: `android/` (plain Android, no external libraries). `scripts/gen-android-rules.py` regenerates `Rules.java` from the shared rules.
+- Build: push to `main` (or run the **Build Android Auto-Guard APK** workflow). The APK is published under **Releases → android-latest** and as a workflow artifact.
+- Install: download `SentinelGuard.apk` on an Android phone, allow "install unknown apps", open **Sentinel Guard**, tap **Turn on Auto-Guard** and enable it in the Notification access list.
+- Privacy: checked on-device; safe messages are never stored; flagged ones stay in the app's private storage; nothing is uploaded unless the user taps a warning. Android only (iOS does not allow reading other apps' notifications).

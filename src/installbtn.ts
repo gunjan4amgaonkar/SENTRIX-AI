@@ -9,7 +9,9 @@ let installed = false;
 const subs = new Set<() => void>();
 const notify = () => subs.forEach(f => f());
 
-const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+// inside the Android Auto-Guard app's WebView there is nothing to install
+const inGuardApp = /SentinelGuard\//.test(navigator.userAgent);
+const isStandalone = () => inGuardApp || window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 installed = isStandalone();
 
@@ -67,7 +69,7 @@ export const useInstalled = () => useSyncExternalStore(f => { subs.add(f); retur
 
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as BIPEvent; notify(); });
 window.addEventListener('appinstalled', () => { deferred = null; installed = true; notify(); });
-window.matchMedia('(display-mode: standalone)').addEventListener?.('change', (e) => { installed = e.matches; notify(); });
+window.matchMedia('(display-mode: standalone)').addEventListener?.('change', (e) => { installed = inGuardApp || e.matches; notify(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
 if ('serviceWorker' in navigator) {
