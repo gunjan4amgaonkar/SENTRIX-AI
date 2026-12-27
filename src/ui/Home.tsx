@@ -1,8 +1,9 @@
 import React from 'react';
-import { LuRadar, LuSiren, LuPhoneCall, LuLayoutDashboard, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuChevronRight, LuShieldCheck, LuDownload, LuSmartphone } from 'react-icons/lu';
+import { LuRadar, LuSiren, LuPhoneCall, LuLayoutDashboard, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuChevronRight, LuShieldCheck, LuDownload, LuSmartphone, LuClipboardPaste } from 'react-icons/lu';
 import { actions, useStore } from './store';
 import type { Route } from './store';
 import { catLabel } from './kit';
+import { MAX_INPUT } from '../engine';
 import { installApp, useInstalled, inGuardApp } from '../installbtn';
 
 const GUARD_APK_PAGE = 'https://github.com/gunjan4amgaonkar/SENTRIX-AI/releases/tag/android-latest';
@@ -18,6 +19,15 @@ const TILES: { id: Route; icon: React.ReactNode; title: string; hint: string; to
 ];
 const press = (fn: () => void) => ({ role: 'button' as const, tabIndex: 0, onClick: fn, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } } });
 
+// One tap: read what the user just copied (for example a WhatsApp message) and check it straight away.
+const pasteAndCheck = async () => {
+  try {
+    const t = (await navigator.clipboard.readText()).trim();
+    if (!t) { actions.toast('Nothing copied yet. Copy the message first, then tap again.'); return; }
+    actions.demo(t.slice(0, MAX_INPUT * 2));
+  } catch { actions.go('analyze'); actions.toast('Your browser blocked clipboard access. Paste the message in the box instead.'); }
+};
+
 export function Home() {
   const s = useStore(); const last = s.history[0]; const installed = useInstalled();
   return (
@@ -27,6 +37,7 @@ export function Home() {
         <h2>Got a suspicious message?</h2>
         <p>Paste it or upload a screenshot. We tell you in seconds if it looks like a scam.</p>
         <button type="button" className="hm-main" onClick={() => actions.go('analyze')} data-testid="home-analyze"><LuRadar size={20} /> Check a message</button>
+        <button type="button" onClick={() => { void pasteAndCheck(); }} data-testid="home-paste-check" style={{ marginTop: 10, width: '100%', minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, border: '1px solid rgba(255,255,255,.35)', background: 'transparent', color: 'inherit', fontSize: 15, fontWeight: 600 }}><LuClipboardPaste size={18} /> Paste copied message and check</button>
       </div>
 
       <div className="hm-sos" data-testid="home-sos">
