@@ -153,5 +153,34 @@ await page.click('[data-testid="already-paid"]'); await page.waitForSelector('[d
 assert.match(await page.textContent('[data-testid="draft"]'), /Fraudster identifiers:\n- (?!____)/); await page.click('[data-testid="what-app"]'); assert.equal(await page.locator('[data-testid="step-app"]').count(), 1);
 await page.click('[data-testid="step-call1930"]'); assert.match(await page.textContent('[data-testid="emergency"]'), /1 of|\(1\//); await page.fill('input[aria-label="Amount lost"]', '5000'); assert.match(await page.textContent('[data-testid="draft"]'), /Rs\. 5000/); await shot('11-emergency'); ok('I already paid: plan + complaint draft');
 await navTo('settings'); await page.waitForTimeout(500); assert.match(await page.textContent('main'), /Level 2/); await shot('12-settings');
+// --- phone layout: Home start screen, five always-visible tabs (no hidden menu), no sideways scrolling anywhere ---------------------------
+{
+  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const m = await mctx.newPage(); const merrs = []; m.on('pageerror', e => merrs.push(String(e)));
+  await m.goto(base); await m.waitForSelector('[data-testid="home"]');
+  const mshot = async n => { if (shots) await m.screenshot({ path: `${shots}/mobile-${n}.png` }); };
+  const overflow = async tag => { const o = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); assert.ok(o <= 1, `${tag}: page scrolls sideways by ${o}px`); };
+  assert.equal(await m.textContent('.top h1'), 'SENTINEL'); await overflow('home'); await mshot('home');
+  assert.equal(await m.locator('.mbar button').count(), 5, 'five tabs'); assert.equal(await m.locator('[data-testid="mnav-menu"]').count(), 0, 'no hidden menu');
+  for (const b of await m.locator('.mbar button').all()) assert.ok(await b.isVisible(), 'tab visible');
+  const hdr = await m.evaluate(() => { const t = document.querySelector('.top'); const r = t.getBoundingClientRect(); return [...t.children].filter(c => getComputedStyle(c).display !== 'none').every(c => c.getBoundingClientRect().right <= r.right + 1); });
+  assert.ok(hdr, 'header items fit on one row');
+  for (const id of ['dashboard', 'network', 'history', 'incidents', 'reports', 'settings']) {
+    await m.click('[data-testid="mnav-home"]'); await m.waitForSelector('[data-testid="home"]');
+    await m.click(`[data-testid="home-tile-${id}"]`); await m.waitForFunction(i => location.hash === '#/' + i, id); await m.waitForTimeout(250); await overflow(id); await mshot(id);
+  }
+  await m.click('[data-testid="mnav-analyze"]'); await m.waitForSelector('[data-testid="evidence-input"]'); await overflow('analyze'); await mshot('analyze');
+  await m.click('[data-testid="mnav-emergency"]'); await m.waitForFunction(() => location.hash === '#/emergency'); await overflow('emergency'); await mshot('emergency');
+  await m.click('[data-testid="mnav-home"]'); await m.click('[data-testid="home-help"]'); await m.waitForFunction(() => location.hash === '#/emergency');
+  await m.click('[data-testid="mnav-home"]'); await m.click('[data-testid="home-analyze"]'); await m.waitForSelector('[data-testid="evidence-input"]');
+  // tapping the tab you are already on scrolls to top instead of doing nothing
+  await m.click('[data-testid="mnav-history"]'); await m.evaluate(() => { const e = document.getElementById('main'); e.scrollTop = 500; }); await m.click('[data-testid="mnav-history"]'); await m.waitForTimeout(600);
+  assert.equal(await m.evaluate(() => document.getElementById('main').scrollTop), 0, 'active tab scrolls to top');
+  // after a check, Home offers a shortcut to the last result
+  await m.click('[data-testid="mnav-analyze"]'); await m.fill('[data-testid="evidence-input"]', 'Your electricity will be disconnected tonight. Pay now to scam@okaxis or call +91 90000 11001'); await m.click('[data-testid="analyze-btn"]'); await m.waitForSelector('[data-testid="results"]');
+  await m.click('[data-testid="mnav-home"]'); await m.waitForSelector('[data-testid="home-last"]'); await mshot('home-after-check');
+  assert.deepEqual(merrs, [], merrs.join('\n')); await mctx.close();
+  ok('Phone layout: opens on Home, five visible tabs (no hidden menu), every page fits 390px, active-tab tap scrolls to top');
+}
 assert.deepEqual(errors, [], errors.join('\n')); ok('no console errors / page errors');
 await browser.close(); srv.close(); console.log('\nUI + security tests passed');

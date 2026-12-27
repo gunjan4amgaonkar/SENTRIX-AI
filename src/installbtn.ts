@@ -10,7 +10,7 @@ const subs = new Set<() => void>();
 const notify = () => subs.forEach(f => f());
 
 // inside the Android Auto-Guard app's WebView there is nothing to install
-const inGuardApp = /SentinelGuard\//.test(navigator.userAgent);
+export const inGuardApp = /SentinelGuard\//.test(navigator.userAgent);
 const isStandalone = () => inGuardApp || window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 installed = isStandalone();
