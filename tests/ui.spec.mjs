@@ -157,7 +157,7 @@ await navTo('settings'); await page.waitForTimeout(500); assert.match(await page
 {
   const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   const m = await mctx.newPage(); const merrs = []; m.on('pageerror', e => merrs.push(String(e)));
-  await m.goto(base); await m.waitForSelector('[data-testid="home"]');
+  await m.goto(base); await m.waitForSelector('[data-testid="dashboard-page"]');
   const mshot = async n => { if (shots) await m.screenshot({ path: `${shots}/mobile-${n}.png` }); };
   const overflow = async tag => { const o = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); assert.ok(o <= 1, `${tag}: page scrolls sideways by ${o}px`); };
   const via = async id => { await m.click('[data-testid="menu-btn"]'); await m.waitForFunction(() => document.querySelector('[data-testid="drawer"]').classList.contains('open')); await m.waitForTimeout(300); await m.click(`[data-testid="drawer-${id}"]`); await m.waitForFunction(() => !document.querySelector('[data-testid="drawer"]').classList.contains('open')); await m.waitForTimeout(150); };
@@ -165,14 +165,14 @@ await navTo('settings'); await page.waitForTimeout(500); assert.match(await page
   assert.equal(await m.locator('.mbar, .msheet').count(), 0, 'no bottom bar on phones'); assert.ok(await m.locator('[data-testid="menu-btn"]').isVisible(), 'menu button visible');
   const hdr = await m.evaluate(() => { const t = document.querySelector('.top'); const r = t.getBoundingClientRect(); return [...t.children].filter(c => getComputedStyle(c).display !== 'none').every(c => c.getBoundingClientRect().right <= r.right + 1); });
   assert.ok(hdr, 'header items fit on one row');
-  for (const id of ['dashboard', 'network', 'history', 'incidents', 'reports', 'settings']) {
-    await via('home'); await m.waitForSelector('[data-testid="home"]');
-    await m.click(`[data-testid="home-tile-${id}"]`); await m.waitForFunction(i => location.hash === '#/' + i, id); await m.waitForTimeout(250); await overflow(id); await mshot(id);
-  }
+  // Home = live dashboard (counts and bars). The Dashboard menu item = hero and emergency help (no feature cards).
+  assert.ok(await m.locator('.kpi').count() >= 4, 'Home shows the dashboard counts'); assert.equal(await m.locator('[data-testid="home-tile-network"]').count(), 0, 'cards are not on Home');
+  await via('dashboard'); await m.waitForSelector('[data-testid="home"]'); assert.equal(await m.textContent('.top h1'), 'Dashboard'); assert.equal(await m.locator('.hm-tile, .hm-grid').count(), 0, 'no feature cards anywhere'); await overflow('cards'); await mshot('cards');
+  for (const id of ['analyze', 'network', 'history', 'incidents', 'reports', 'settings']) { await via(id); await m.waitForFunction(i => location.hash === '#/' + i, id); await m.waitForTimeout(250); await overflow(id); await mshot(id); }
   await via('analyze'); await m.waitForSelector('[data-testid="evidence-input"]'); await overflow('analyze'); await mshot('analyze');
   await via('emergency'); await m.waitForFunction(() => location.hash === '#/emergency'); await overflow('emergency'); await mshot('emergency');
-  await via('home'); await m.click('[data-testid="home-help"]'); await m.waitForFunction(() => location.hash === '#/emergency');
-  await via('home'); await m.click('[data-testid="home-analyze"]'); await m.waitForSelector('[data-testid="evidence-input"]');
+  await via('dashboard'); await m.click('[data-testid="home-help"]'); await m.waitForFunction(() => location.hash === '#/emergency');
+  await via('dashboard'); await m.click('[data-testid="home-analyze"]'); await m.waitForSelector('[data-testid="evidence-input"]');
   // left menu: every feature with its real name, one tap away from any screen
   await m.click('[data-testid="menu-btn"]'); await m.waitForFunction(() => document.querySelector('[data-testid="drawer"]').classList.contains('open')); await m.waitForTimeout(350);
   const names = await m.locator('.md-item .md-t').allTextContents();
@@ -185,7 +185,8 @@ await navTo('settings'); await page.waitForTimeout(500); assert.match(await page
   assert.equal(await m.evaluate(() => document.querySelector('[data-testid="drawer"]').classList.contains('open')), false, 'tapping outside closes the drawer');
   // after a check, Home offers a shortcut to the last result
   await via('analyze'); await m.fill('[data-testid="evidence-input"]', 'Your electricity will be disconnected tonight. Pay now to scam@okaxis or call +91 90000 11001'); await m.click('[data-testid="analyze-btn"]'); await m.waitForSelector('[data-testid="results"]');
-  await via('home'); await m.waitForSelector('[data-testid="home-last"]'); await mshot('home-after-check');
+  await via('dashboard'); await m.waitForSelector('[data-testid="home-last"]'); await mshot('cards-after-check');
+  await via('home'); await m.waitForSelector('[data-testid="dashboard-page"]'); await mshot('home-after-check');
   assert.deepEqual(merrs, [], merrs.join('\n')); await mctx.close();
   ok('Phone layout: opens on Home, no bottom bar, the left menu lists every feature by its real name and opens every page, every page fits 390px');
 }

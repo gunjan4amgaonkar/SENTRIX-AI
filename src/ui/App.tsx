@@ -112,7 +112,7 @@ export function App() {
           {!isInstalled && <button type="button" className="hbtn" data-testid="install-btn" onClick={() => { void installApp(); }} title="Install SENTINEL AI as an app"><LuDownload size={15} /><span className="hbtn-t">Install</span></button>}
           <button type="button" className="hbtn ghost" data-testid="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Light theme' : 'Dark theme'}>{theme === 'dark' ? <LuSun size={16} /> : <LuMoon size={16} />}</button></header>
         <main className="scroll" id="main">
-          {s.route === 'home' && <Home />}{s.route === 'dashboard' && <Dashboard />}{s.route === 'analyze' && <Analyze />}{s.route === 'network' && <Network />}{s.route === 'incidents' && <Incidents />}
+          {/* Phones: Home shows the live dashboard (counts and bars); the Dashboard menu item opens the feature cards. Laptops are unchanged. */}{s.route === 'home' && <Dashboard />}{s.route === 'dashboard' && (desktopNav ? <Dashboard /> : <Home />)}{s.route === 'analyze' && <Analyze />}{s.route === 'network' && <Network />}{s.route === 'incidents' && <Incidents />}
           {s.route === 'history' && <History />}{s.route === 'reports' && <Reports />}{s.route === 'emergency' && <Emergency />}{s.route === 'settings' && <Settings />}
         </main>
       </div>
