@@ -27,6 +27,7 @@
    "UPI_PAYMENT_REQUEST",
    "FAKE_SUPPORT",
    "URGENCY",
+   "UTILITY_DISCONNECTION",
    "DOMAIN_RISK",
    "IMPERSONATION",
    "ORG_DOMAIN_MISMATCH",
@@ -63,7 +64,7 @@
    ]
   },
   "origin": "synthetic",
-  "score": 95
+  "score": 97
  },
  {
   "id": "SYN-2025-0102",
@@ -155,7 +156,6 @@
    "ELECTRICITY_DISCONNECTION",
    "UPI_PAYMENT_REQUEST",
    "FAKE_SUPPORT",
-   "URGENCY",
    "DOMAIN_RISK",
    "IMPERSONATION",
    "ORG_DOMAIN_MISMATCH",
@@ -192,7 +192,7 @@
    ]
   },
   "origin": "synthetic",
-  "score": 95
+  "score": 91
  },
  {
   "id": "SYN-2025-0104",
@@ -250,11 +250,11 @@
    ]
   },
   "origin": "synthetic",
-  "score": 86
+  "score": 88
  },
  {
   "id": "SYN-2025-0105",
-  "category": "banking_kyc",
+  "category": "apk_malware",
   "date": "2025-08-30",
   "severity": "HIGH",
   "message": "Dear customer your SBI YONO account will be blocked. Install SBI-KYC.apk from sbi-yono-rewards.top/kyc now to update PAN. Helpline: +91 90000 33003",
@@ -282,12 +282,12 @@
    "ORG_DOMAIN_MISMATCH"
   ],
   "dna": {
-   "code": "SDNA-841F-DD78",
+   "code": "SDNA-A2FB-47EA",
    "genes": [
     {
      "gene": "Lure",
-     "value": "BANK",
-     "label": "Banking / KYC Fraud"
+     "value": "APK",
+     "label": "APK Malware Distribution"
     },
     {
      "gene": "Pressure",
@@ -312,7 +312,7 @@
    ]
   },
   "origin": "synthetic",
-  "score": 93
+  "score": 94
  },
  {
   "id": "SYN-2025-0106",
@@ -339,6 +339,7 @@
    "UPI_PAYMENT_REQUEST",
    "ADVANCE_FEE",
    "FAKE_SUPPORT",
+   "PRIZE_CLAIM",
    "DOMAIN_RISK",
    "PAYMENT_TO_HANDLE"
   ],
@@ -373,13 +374,13 @@
    ]
   },
   "origin": "synthetic",
-  "score": 87
+  "score": 94
  },
  {
   "id": "SYN-2025-0107",
   "category": "lottery",
   "date": "2025-11-02",
-  "severity": "MEDIUM",
+  "severity": "HIGH",
   "message": "KBC lucky draw winner! You have won Rs 25 lakh. Call +91 90000 22002 to claim your prize. Email claims@kbc-luckydraw-india.top. Winner desk UPI kbc.winner.desk@oksbi",
   "entities": {
    "phone": [
@@ -398,6 +399,7 @@
   "indicators": [
    "LOTTERY_PRIZE",
    "FAKE_SUPPORT",
+   "PRIZE_CLAIM",
    "DOMAIN_RISK"
   ],
   "dna": {
@@ -431,7 +433,7 @@
    ]
   },
   "origin": "synthetic",
-  "score": 46
+  "score": 74
  },
  {
   "id": "SYN-2025-0108",
@@ -453,6 +455,7 @@
   "indicators": [
    "INVESTMENT_RETURNS",
    "UPI_PAYMENT_REQUEST",
+   "INVEST_GUARANTEE",
    "SHORT_LINK",
    "PAYMENT_TO_HANDLE"
   ],
@@ -487,7 +490,7 @@
    ]
   },
   "origin": "synthetic",
-  "score": 70
+  "score": 86
  },
  {
   "id": "SYN-2025-0109",
@@ -639,6 +642,7 @@
    "COURIER_CUSTOMS",
    "GOVT_LEGAL_THREAT",
    "SECRECY",
+   "DIGITAL_ARREST",
    "IMPERSONATION",
    "PAYMENT_TO_HANDLE"
   ],
@@ -673,13 +677,13 @@
    ]
   },
   "origin": "synthetic",
-  "score": 94
+  "score": 98
  },
  {
   "id": "SYN-2025-0112",
   "category": "investment",
   "date": "2025-12-01",
-  "severity": "MEDIUM",
+  "severity": "HIGH",
   "message": "Stock tips VIP: assured 200% return. Account 50100234567890 (IFSC HDFC0001234) for entry. WhatsApp +91 90000 88008 for IPO allotment slot.",
   "entities": {
    "phone": [
@@ -694,7 +698,8 @@
   },
   "indicators": [
    "INVESTMENT_RETURNS",
-   "FAKE_SUPPORT"
+   "FAKE_SUPPORT",
+   "INVEST_GUARANTEE"
   ],
   "dna": {
    "code": "SDNA-9BC9-201F",
@@ -727,6 +732,6 @@
    ]
   },
   "origin": "synthetic",
-  "score": 36
+  "score": 66
  }
 ]

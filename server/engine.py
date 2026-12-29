@@ -272,7 +272,7 @@ def detect(ex: dict):
         if u["meta"].get("host") and re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", re.split(r"[/:]", u["value"])[0]): hits.append(dict(id="IP_LINK", label="Link points to a raw IP address", group="Malicious Delivery", cat=None, points=14, evidence=[u["display"]], spans=[], source="entity", why=""))
     for u in of("url") + of("ip"):
         if any(n.startswith("Contains user-info") for n in u["notes"]): hits.append(dict(id="URL_USERINFO", label='URL obfuscation with "@"', group="Malicious Delivery", cat=None, points=10, evidence=[u["display"]], spans=[], source="entity", why="")); break
-    rule_pts = sum(h["points"] for h in hits if h["source"] == "rule" and h["id"] != "CLICK_LINK")
+    rule_pts = sum(h["points"] for h in hits if h["source"] == "rule" and h["id"] not in ("CLICK_LINK", "UPI_PAYMENT_REQUEST", "CHAT_REDIRECT"))
     threat_orgs = [o for o in orgs if o["meta"].get("cat") in ("bank", "government", "courier", "utility", "financial", "telecom", "ecommerce")]
     if threat_orgs and rule_pts >= 14:
         hits.append(dict(id="IMPERSONATION", label="Impersonates a trusted organisation", group="Impersonation", cat=None, points=8, evidence=[o["value"] for o in threat_orgs][:4], spans=[], source="entity", why=""))

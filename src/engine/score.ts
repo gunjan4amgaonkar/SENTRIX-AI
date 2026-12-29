@@ -73,7 +73,7 @@ export function detectIndicators(ex: ExtractionResult): { hits: IndicatorHit[]; 
   for (const u of [...ents('url'), ...ents('ip')]) if (u.notes.some(n => n.startsWith('Contains user-info'))) { hits.push({ id: 'URL_USERINFO', label: 'URL obfuscation with "@"', group: 'Malicious Delivery', cat: null, points: 10, evidence: [u.display], spans: u.spans, source: 'entity', why: 'Text before "@" in a URL is ignored by browsers and is used to disguise the real host.' }); break; }
 
   // impersonation (only scored when the message also shows threat behaviour)
-  const rulePts = hits.filter(h => h.source === 'rule' && h.id !== 'CLICK_LINK').reduce((a, h) => a + h.points, 0);
+  const rulePts = hits.filter(h => h.source === 'rule' && !['CLICK_LINK', 'UPI_PAYMENT_REQUEST', 'CHAT_REDIRECT'].includes(h.id)).reduce((a, h) => a + h.points, 0);
   const threatOrgs = orgs.filter(o => ['bank', 'government', 'courier', 'utility', 'financial', 'telecom', 'ecommerce'].includes(o.meta.cat));
   if (threatOrgs.length && rulePts >= 14) {
     hits.push({ id: 'IMPERSONATION', label: 'Impersonates a trusted organisation', group: 'Impersonation', cat: null, points: 8, evidence: threatOrgs.map(o => o.value).slice(0, 4), spans: threatOrgs.flatMap(o => o.spans).slice(0, 4), source: 'entity',

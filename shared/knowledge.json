@@ -15,11 +15,12 @@
    "weight": 24,
    "why": "Threatens power cut over an 'unpaid bill' — a hallmark of electricity-department impersonation scams.",
    "patterns": [
-    "\\b(?:electricity|electric|power|bijli|msedcl|mseb|discom|meter|supply)\\b[^.\\n]{0,80}\\b(?:disconnect(?:ed|ion)?|cut|cut[- ]off|terminated?|suspended|discontinu(?:ed|ation)|switch(?:ed)? off|snapped)\\b",
+    "\\b(?:electricity|electric|power|bijli|msedcl|mseb|discom|meter|supply)\\b[^\\n]{0,100}\\b(?:disconnect(?:ed|ion)?|cut|cut[- ]off|terminated?|suspended|discontinu(?:ed|ation)|switch(?:ed)? off|snapped)\\b",
     "\\b(?:disconnect(?:ed|ion)?|cut|terminat\\w+|discontinu\\w+)\\b[^.\\n]{0,60}\\b(?:electricity|power|supply|connection)\\b",
     "\\bunpaid\\b[^.\\n]{0,30}\\b(?:electricity|power)\\b[^.\\n]{0,20}\\bbill\\b",
     "(?:बिजली|वीज)[^.\\n।]{0,40}(?:कट|कटा|काट|बंद|डिस्कनेक्ट|खंडित|खंडीत)",
-    "\\bbijli\\b[^.\\n]{0,40}\\b(?:kat|kata|band|cut|disconnect)\\w*"
+    "\\bbijli\\b[^.\\n]{0,90}\\b(?:kat|kata|band|cut|disconnect)\\w*",
+    "\\b(?:light|bijli|connection|meter)\\b[^.\\n]{0,60}\\bkat\\s*(?:jay\\w*|jaa\\w*|di\\w*|dega|degi)\\b"
    ]
   },
   {
@@ -27,7 +28,8 @@
    "label": "APK / sideloaded app file",
    "group": "Malicious Delivery",
    "cat": "apk_malware",
-   "weight": 28,
+   "weight": 34,
+   "neutralize": true,
    "why": "Directs the victim to install an Android package (.apk) outside the Play Store — the standard malware/spyware vector.",
    "patterns": [
     "[\\w-]+\\.apk\\b",
@@ -40,6 +42,7 @@
    "group": "Malicious Delivery",
    "cat": "apk_malware",
    "weight": 10,
+   "neutralize": true,
    "why": "Instructs the recipient to download or install software from a message.",
    "patterns": [
     "\\b(?:download|install)\\b[^.\\n]{0,40}\\b(?:app|application|software)\\b"
@@ -90,6 +93,8 @@
    "patterns": [
     "\\b(?:account|a/c|card|wallet|sim|upi|number|netbanking|net banking)\\b[^.\\n]{0,50}\\b(?:blocked|suspended|deactivated|frozen|freeze|closed|restricted|locked|disabled)\\b",
     "\\b(?:blocked|suspended|deactivated|frozen)\\b[^.\\n]{0,30}\\b(?:account|a/c|card|wallet|sim)\\b",
+    "\\b(?:account|page|profile|channel|number|connection|service)\\b[^.\\n]{0,60}\\b(?:deleted|disabled|removed|banned|terminated|deactivated)\\b",
+    "\\b(?:violat\\w+|copyright|community guidelines|policy)\\b[^.\\n]{0,60}\\b(?:deleted|disabled|removed|banned|suspended|terminated)\\b",
     "(?:खाता|अकाउंट|खाते)[^.\\n।]{0,25}(?:बंद|ब्लॉक|निलंबित)"
    ]
   },
@@ -134,6 +139,10 @@
     "\\bscan\\b[^.\\n]{0,20}\\bqr\\b",
     "\\b(?:collect|payment)\\s+request\\b",
     "\\bapprove\\b[^.\\n]{0,25}\\b(?:request|payment|collect)\\b",
+    "\\b(?:accept|approve|confirm)\\b[^.\\n]{0,20}\\b(?:collect|payment|money)\\s+request\\b",
+    "\\b(?:send|transfer|pay)\\b[^.\\n]{0,25}\\b(?:on|via|through|using|to)\\s+(?:gpay|google pay|phonepe|paytm|bhim)\\b",
+    "\\b\\d{3,6}\\b[^.\\n]{0,12}\\b(?:bhej\\w*|bhijwa\\w*)\\b",
+    "\\b(?:bhej\\w*|bhijwa\\w*)\\b[^.\\n]{0,30}\\b\\d{3,6}\\b",
     "\\bupi\\b[^.\\n]{0,40}\\b(?:pay|transfer|send)\\b",
     "\\b(?:pay|send|transfer)\\b[^.\\n]{0,40}\\bupi\\b",
     "\\b(?:pay|send|transfer|deposit|remit)\\b[^.\\n]{0,50}[a-z0-9._-]+@[a-z]{2,24}\\b",
@@ -151,6 +160,11 @@
    "patterns": [
     "\\b(?:processing|registration|clearance|customs|release|activation|handling|insurance|tax|gst|redelivery|re-delivery)\\s+(?:fee|charge|charges|amount|deposit|duty)\\b",
     "\\brefundable\\s+(?:deposit|fee|amount)\\b",
+    "\\b(?:shipping|freight|transport|courier)\\s+(?:fee|charge|charges|cost)\\b",
+    "\\bpay\\b[^.\\n]{0,10}\\b(?:shipping|freight|customs)\\b",
+    "\\b(?:id|joining|uniform|kit|training|verification|membership|booking)\\s+(?:fee|charge|charges|deposit)\\b",
+    "\\b(?:customs|clearance|processing|registration|release|activation|delivery|insurance|security)\\b[^.\\n]{0,20}(?:₹|\\brs\\.?|\\binr\\b)\\s?[\\d,]{3,}",
+    "\\bpay\\b[^.\\n]{0,15}(?:₹|\\brs\\.?|\\binr\\b)\\s?[\\d,]+[^.\\n]{0,25}\\b(?:to (?:confirm|release|receive|unlock|activate|claim|get)|for (?:confirmation|release|registration|verification))\\b",
     "\\bsecurity\\s+deposit\\b"
    ]
   },
@@ -163,7 +177,8 @@
    "why": "Pushes the victim to phone or WhatsApp a 'helpline' or 'officer' the attacker controls.",
    "patterns": [
     "\\b(?:customer\\s*(?:care|support|service)|helpline|toll[- ]?free|support team|care executive|call cent(?:re|er))\\b",
-    "\\b(?:call|contact|whatsapp|dial)\\b[^.\\n]{0,30}(?:\\+\\s?91|\\b[6-9]\\d{4}[\\s-]?\\d{5}\\b|\\b1800\\b)",
+    "\\b(?:call|contact|speak to|talk to|reach)\\b[^.\\n]{0,30}\\b(?:officer|executive|manager|inspector|agent|desk|helpdesk|cancellation|billing)\\b",
+    "\\b(?:call|contact|whatsapp|dial)\\b[^.\\n]{0,30}(?:\\+\\s?91|\\b[6-9]\\d{4}[\\s-]?\\d{5}\\b|\\b1800\\b|\\b1[\\s-]?8\\d\\d[\\s-]?\\d{3})",
     "(?:कॉल करें|संपर्क करें|फोन करें)"
    ]
   },
@@ -176,10 +191,14 @@
    "why": "Manufactures time pressure so the victim acts before thinking.",
    "patterns": [
     "\\b(?:urgent(?:ly)?|immediately|asap|right away|at once|final (?:notice|warning|reminder)|last (?:chance|warning|day)|act now|hurry|expires? (?:today|tonight|soon)|today only)\\b",
-    "\\b(?:within|in)\\s+(?:the next\\s+)?\\d{1,2}\\s*(?:hours?|hrs?|minutes?|mins?)\\b",
+    "\\bwithin\\s+(?:the next\\s+)?\\d{1,2}\\s*(?:hours?|hrs?|minutes?|mins?)\\b",
+    "\\b(?:pay|act|reply|respond|call|verify|update|complete|confirm|send)\\b[^.\\n]{0,25}\\bin\\s+(?:the next\\s+)?\\d{1,2}\\s*(?:hours?|hrs?|minutes?|mins?)\\b",
     "\\b(?:tonight|today)\\b[^.\\n]{0,25}\\b\\d{1,2}(?::\\d{2})?\\s*(?:am|pm)\\b",
     "\\bby\\s+\\d{1,2}(?::\\d{2})?\\s*(?:am|pm)\\b",
     "\\bwill be (?:disconnected|blocked|suspended|closed|deactivated|cut)\\b[^.\\n]{0,20}\\b(?:today|tonight|tomorrow)\\b",
+    "\\b(?:right now|this minute|within the hour|before it(?:'s| is) too late|without delay)\\b",
+    "\\b(?:last|final)\\s+(?:date|day)\\b[^.\\n]{0,20}\\b(?:today|tomorrow)\\b",
+    "\\b(?:deleted|disabled|removed|banned|blocked|suspended|closed|deactivated|cancell?ed)\\b[^.\\n]{0,20}\\b(?:in|within)\\s+\\d{1,3}\\s*(?:hours?|hrs?|minutes?|mins?|days?)\\b",
     "(?:आज रात|तुरंत|अभी|आज ही|आजच|ताबडतोब)",
     "\\b(?:turant|abhi|aaj raat|jaldi|aajach)\\b"
    ]
@@ -193,7 +212,10 @@
    "why": "Claims a parcel is held, undeliverable or in customs and asks for a small fee or details.",
    "patterns": [
     "\\b(?:parcel|package|shipment|consignment|courier|delivery)\\b[^.\\n]{0,60}\\b(?:held|hold|on hold|stuck|pending|failed|undelivered|returned|customs|incomplete address|unable to deliver)\\b",
-    "\\b(?:customs|redelivery|re-delivery|delivery)\\s+(?:fee|charge|duty)s?\\b"
+    "\\b(?:customs|redelivery|re-delivery|delivery)\\s+(?:fee|charge|duty)s?\\b",
+    "\\b(?:gift|parcel|package|consignment)\\b[^.\\n]{0,40}\\b(?:from abroad|from (?:uk|usa|london|dubai|canada)|waiting for you|is ready for delivery)\\b",
+    "\\b(?:update|confirm|verify|complete|correct)\\b[^.\\n]{0,20}\\baddress\\b[^.\\n]{0,40}\\b(?:deliver\\w*|parcel|package|post)\\b",
+    "\\b(?:india post|speed post|dtdc|bluedart|blue dart|delhivery|fedex|dhl)\\b[^.\\n]{0,60}\\b(?:fee|pay|failed|held|address)\\b"
    ]
   },
   {
@@ -201,7 +223,7 @@
    "label": "Legal / arrest threat",
    "group": "Pressure & Threat",
    "cat": "govt_impersonation",
-   "weight": 26,
+   "weight": 30,
    "why": "Invokes police, arrest, FIR or a 'digital arrest' to intimidate — a known authority-impersonation scam.",
    "patterns": [
     "\\b(?:arrest(?:ed)?|warrant|digital arrest|fir|case (?:has been )?(?:registered|filed)|money laundering|narcotics|legal action|court notice|summons|seized)\\b",
@@ -218,9 +240,8 @@
    "patterns": [
     "\\b(?:part[- ]time|work from home|wfh)\\b[^.\\n]{0,40}\\b(?:job|work|income|earn\\w*)\\b",
     "\\bearn\\b[^.\\n]{0,20}(?:₹|\\brs\\.?)\\s?[\\d,]+[^.\\n]{0,20}\\b(?:daily|per day|a day|weekly)\\b",
-    "\\b(?:like|subscribe|rate|review)\\b[^.\\n]{0,30}\\b(?:videos?|youtube|products?|hotels?)\\b[^.\\n]{0,30}\\b(?:earn|task|commission|pay)\\b",
-    "\\btasks?\\b[^.\\n]{0,30}\\b(?:commission|complete|earn|telegram)\\b",
-    "\\bjoin\\b[^.\\n]{0,30}\\b(?:telegram|whatsapp)\\b[^.\\n]{0,20}\\b(?:group|channel)\\b"
+    "\\b(?:like|subscribe|rate|review|follow)\\b[^.\\n]{0,30}\\b(?:videos?|youtube|products?|hotels?|reels?|instagram|posts?|pages?)\\b[^.\\n]{0,30}\\b(?:earn|task|commission|pay)\\b",
+    "\\btasks?\\b[^.\\n]{0,30}\\b(?:commission|complete|earn|telegram)\\b"
    ]
   },
   {
@@ -240,7 +261,8 @@
    "label": "Remote-access tool request",
    "group": "Credential Theft",
    "cat": "remote_access",
-   "weight": 28,
+   "weight": 30,
+   "neutralize": true,
    "why": "Asks the victim to install a screen-sharing/remote-control tool — gives the attacker device and banking-app control.",
    "patterns": [
     "\\b(?:anydesk|teamviewer|quick ?support|ammyy|rustdesk|airdroid|screen[- ]?share)\\b",
@@ -256,7 +278,8 @@
    "why": "Prompts the recipient to 'verify' or 'confirm' account details or log in via a message.",
    "patterns": [
     "\\b(?:login|log in|sign in|verify|confirm|validate)\\b[^.\\n]{0,30}\\b(?:account|identity|details|credentials|password|card|netbanking|net banking|profile)\\b",
-    "\\bclick\\b[^.\\n]{0,25}\\b(?:verify|confirm|update|login)\\b"
+    "\\bclick\\b[^.\\n]{0,25}\\b(?:verify|confirm|update|login)\\b",
+    "\\b(?:appeal|restore|recover|unlock)\\b[^.\\n]{0,20}\\b(?:here|now|below|link|account)\\b"
    ]
   },
   {
@@ -282,11 +305,327 @@
     "\\b(?:click|tap|open|visit|follow)\\b[^.\\n]{0,30}\\b(?:link|url|below|here|website|site)\\b",
     "\\bclick here\\b"
    ]
+  },
+  {
+   "id": "JOB_EARNING_PROMISE",
+   "label": "Easy daily earnings promise",
+   "group": "Lure & Reward",
+   "cat": "job_task",
+   "weight": 30,
+   "why": "Promises a fixed daily/weekly income for little effort or from home — the opening line of task, data-entry and recruitment scams.",
+   "patterns": [
+    "\\bearn\\w*\\b[^.\\n]{0,30}\\d[^.\\n]{0,25}\\b(?:per|a|each|every|/)\\s?(?:day|week|hour)\\b",
+    "\\bearn\\w*\\b[^.\\n]{0,30}\\d[^.\\n]{0,25}\\b(?:daily|weekly|hourly)\\b",
+    "\\b\\d[\\d,]*\\s*(?:/|per|a)\\s?(?:day|week)\\b[^.\\n]{0,40}\\b(?:work|home|online|mobile|tasks?|earn\\w*|income|payout)\\b",
+    "\\bwork(?:ing)?\\s+from\\s+home\\b[^.\\n]{0,60}\\b(?:earn\\w*|income|salary|commission|payout|rs\\.?|\\d{4,})",
+    "\\b(?:earn\\w*|income|salary)\\b[^.\\n]{0,50}\\b(?:from|at)\\s+home\\b",
+    "\\bghar\\s+baithe\\b[^.\\n]{0,30}\\b(?:kamao|kamaye|kamayen|kamai|earn\\w*|paise)\\b",
+    "\\b(?:kamao|kamaye|kamayen|kamaiye)\\b[^.\\n]{0,30}\\b(?:rozana|roz|rojana|daily|per day)\\b",
+    "\\bcomplete\\s+\\d*\\s*tasks?\\b[^.\\n]{0,50}\\b(?:commission|earn\\w*|paid|money|reward|income)\\b",
+    "\\bonline\\s+tasks?\\s+(?:job|work)\\b",
+    "\\b(?:rs\\.?|₹)\\s?\\d[\\d,]*\\s*(?:each|per\\s+(?:like|task|video|review|reel|click|order|post))\\b",
+    "\\bdaily\\s+withdraw\\w*\\b",
+    "\\b(?:job|work|captain|driver|partner|delivery)\\b[^.\\n]{0,40}\\bearn\\w*\\b[^.\\n]{0,30}\\d[^.\\n]{0,15}\\b(?:monthly|per month|a month)\\b",
+    "\\bearn\\w*\\b[^.\\n]{0,30}\\d[^.\\n]{0,15}\\b(?:monthly|per month)\\b[^.\\n]{0,40}\\b(?:register|apply|join|bike|work)\\b",
+    "\\b(?:typing|data entry|form filling|copy[- ]?paste|ad posting)\\b[^.\\n]{0,25}\\b(?:job|work|jobs)\\b",
+    "\\b(?:daily|weekly)\\s+(?:payout|payment|salary|bonus)\\b",
+    "\\bwork(?:ing)?\\s+from\\s+home\\b[^.\\n]{0,40}\\bsalary\\b",
+    "\\bsalary\\b[^.\\n]{0,40}\\b(?:work from home|wfh)\\b",
+    "\\bno\\s+(?:investment|deposit|fees?)\\b[^.\\n]{0,40}\\b(?:job|work|earn\\w*|income|payout)\\b",
+    "\\b(?:job|work|earn\\w*|income|payout)\\b[^.\\n]{0,40}\\bno\\s+(?:investment|deposit|fees?)\\b",
+    "\\b(?:get|earn|receive)\\b[^.\\n]{0,15}\\bcommission\\b[^.\\n]{0,20}\\b(?:instantly|daily|per task|immediately)\\b",
+    "घर\\s?बैठे[^.\\n।]{0,30}(?:कमाएं|कमाओ|कमाई|पैसे)",
+    "घरबसल्या[^.\\n।]{0,30}(?:कमवा|कमाई|पैसे)"
+   ]
+  },
+  {
+   "id": "PRIZE_CLAIM",
+   "label": "Prize / free-gift claim",
+   "group": "Lure & Reward",
+   "cat": "lottery",
+   "weight": 30,
+   "why": "Says you have won money or a gift you never applied for, or offers a 'free' high-value item — a bait that leads to fees or data theft.",
+   "patterns": [
+    "\\byou(?:'ve| have)?\\s+won\\b[^.\\n]{0,40}(?:₹|\\brs\\.?|\\binr\\b|lakh|crore|\\bcar\\b|iphone|prize|reward|gift|lottery|voucher)",
+    "\\b(?:lucky|grand)\\s+(?:winner|customer|user|draw)\\b",
+    "\\bwin\\b[^.\\n]{0,25}\\b(?:bike|car|iphone|laptop|scooter|gold|cash|prize|reward|smartphone|tv)\\b",
+    "\\bwinners?\\s+(?:will be\\s+)?(?:announced|declared)\\b",
+    "\\bfree\\b[^.\\n]{0,25}\\b(?:recharge|iphone|smartphone|laptop|gift|data|gold|tv|scooter|netflix|prime|subscription|diamonds?|coins|vouchers?)\\b",
+    "\\bclaim\\b[^.\\n]{0,15}\\b(?:reward|prize|gift|winning|bonus|voucher)\\b",
+    "\\b(?:you|your\\s+(?:mobile\\s+)?(?:number|sim|email|id))\\s+(?:have\\s+)?won\\b",
+    "\\bwon\\b[^.\\n]{0,15}(?:₹|\\brs\\.?|\\binr\\b)\\s?[\\d,]{6,}",
+    "\\b(?:lottery|lucky draw|jackpot)\\b[^.\\n]{0,40}\\b(?:won|winner|claim|reply|contact)\\b",
+    "\\bwon\\b[^.\\n]{0,25}\\b(?:lottery|lucky draw|jackpot)\\b",
+    "\\bscratch\\s*card\\b[^.\\n]{0,40}\\b(?:won|win|reward|prize|car|cash)\\b",
+    "\\byou(?:'ve| have| are)?\\s+(?:been\\s+)?(?:selected|chosen|picked)\\b[^.\\n]{0,40}\\b(?:free|gift|prize|reward|iphone|lucky|recharge|lifetime)\\b"
+   ]
+  },
+  {
+   "id": "INVEST_GUARANTEE",
+   "label": "Guaranteed-profit / tips-group pitch",
+   "group": "Lure & Reward",
+   "cat": "investment",
+   "weight": 30,
+   "why": "Guaranteed profit, 'sure-shot' tips or doubling money does not exist in real investing — typical of fake trading groups and apps.",
+   "patterns": [
+    "\\b(?:guaranteed|assured|fixed|sure|risk[- ]free)\\s+(?:daily |weekly |monthly )?(?:returns?|profits?|income|gains?)\\b",
+    "\\b(?:double|triple|2x|3x|5x|10x)\\s+(?:your\\s+)?(?:money|investment|amount)\\b",
+    "\\bsure[- ]?shot\\b",
+    "\\b\\d{2,3}\\s?%\\s*(?:accuracy|success rate|hit rate)\\b",
+    "\\b\\d{1,3}\\s?%\\s*(?:returns?|profit|roi)\\s*(?:daily|weekly|per (?:day|week)|every (?:day|week))\\b",
+    "\\b(?:intraday|options?|jackpot|premium)\\s+(?:calls?|tips?)\\b",
+    "\\b(?:vip|premium|free)\\s+(?:trading\\s+)?(?:group|channel|tips?|calls?|signals?)\\b",
+    "\\bcrypto\\b[^.\\n]{0,30}\\b(?:mining|airdrop|doubling)\\b",
+    "\\b(?:gold|forex|crypto|share|stock|currency|bitcoin)\\s+trading\\b[^.\\n]{0,60}\\b(?:invest\\w*|returns?|profit|double)\\b",
+    "\\bdouble\\b[^.\\n]{0,20}\\b(?:in|after|within)\\s+\\d+\\s*(?:days?|weeks?|months?)\\b",
+    "\\breturns?\\b[^.\\n]{0,25}\\bdouble\\b",
+    "\\b\\d{2,4}\\s?%\\s*(?:returns?|profits?|roi|growth)\\b",
+    "\\b(?:ai|trading|crypto)\\s+bot\\b",
+    "\\b(?:deposit|invest|buy)\\b[^.\\n]{0,15}\\b(?:usdt|bitcoin|crypto)\\b",
+    "\\b\\d{1,3}\\s?%\\s*(?:daily|weekly|monthly)\\s*(?:returns?|profits?|roi|income|interest)\\b",
+    "\\b(?:usdt|bitcoin|crypto|trading)\\b[^.\\n]{0,40}\\b(?:deposit|invest|withdraw\\w*)\\b[^.\\n]{0,40}\\b(?:today|daily|now|anytime|profit)\\b",
+    "\\b(?:withdraw|get back)\\b[^.\\n]{0,25}\\b(?:double|2x|triple)\\b"
+   ]
+  },
+  {
+   "id": "LOAN_LURE",
+   "label": "Instant / no-document loan offer",
+   "group": "Lure & Reward",
+   "cat": "loan_fraud",
+   "weight": 20,
+   "why": "Offers a loan with no documents or credit check — fake lenders then ask for a 'processing fee' or install a harassing loan app.",
+   "patterns": [
+    "\\b(?:instant|quick|easy|pre[- ]?approved|urgent|personal)\\s+loan\\b",
+    "\\bloan\\b[^.\\n]{0,50}\\b(?:approved|sanctioned|disburs\\w+|credited in|within \\d+ (?:minutes?|mins?|hours?))\\b",
+    "\\b(?:no|without)\\s+(?:cibil|credit (?:check|score)|documents?|collateral|income proof)\\b"
+   ]
+  },
+  {
+   "id": "BLACKMAIL_THREAT",
+   "label": "Blackmail / exposure threat",
+   "group": "Pressure & Threat",
+   "cat": "sextortion_blackmail",
+   "weight": 34,
+   "why": "Threatens to leak private photos, videos or contacts unless you pay — extortion, which usually grows if you pay.",
+   "patterns": [
+    "\\b(?:recorded|captured)\\b[^.\\n]{0,25}\\b(?:your\\s+)?(?:video call|nude|private|intimate|obscene)",
+    "\\bmorphed\\b",
+    "\\b(?:will|shall)\\s+(?:send|share|post|upload|leak|publish|circulate)\\b[^.\\n]{0,60}\\b(?:to|with)\\s+(?:all\\s+)?your\\s+(?:contacts|contact list|family|relatives|friends|colleagues|boss)\\b",
+    "\\b(?:pay|send)\\b[^.\\n]{0,40}\\b(?:or|otherwise|else|failing which)\\b[^.\\n]{0,40}\\b(?:viral|leak|expose|share|post)\\b"
+   ]
+  },
+  {
+   "id": "FAMILY_EMERGENCY",
+   "label": "'New number' / family emergency story",
+   "group": "Social Engineering",
+   "cat": "family_emergency",
+   "weight": 24,
+   "why": "A 'relative or friend' on an unknown number with an urgent need is the standard impersonation opener; the real person is never asked first.",
+   "patterns": [
+    "\\b(?:this is|it'?s|its)\\s+my\\s+new\\s+(?:number|no\\.?|phone number|mobile number)\\b",
+    "\\b(?:save|update)\\s+(?:this|my new)\\s+(?:number|no)\\b",
+    "\\b(?:ye|yeh|ya)\\s+mera\\s+naya\\s+(?:number|no)\\b",
+    "\\bmera\\s+naya\\s+number\\b",
+    "\\b(?:lost|broke|broken|damaged|stolen|dropped)\\s+(?:my\\s+)?(?:old\\s+)?(?:phone|mobile)\\b",
+    "\\bphone\\b[^.\\n]{0,15}\\b(?:kharab|kho gaya|chori|toot|gum)\\b",
+    "\\b(?:met with|had)\\s+an?\\s+accident\\b[^.\\n]{0,60}\\b(?:money|hospital|urgent|send|pay)\\b",
+    "\\bneed\\s+money\\b[^.\\n]{0,40}\\b(?:hospital|emergency|urgently|accident)\\b",
+    "\\b(?:don'?t|do not)\\s+call\\b[^.\\n]{0,20}\\b(?:message|text|msg|only)\\b"
+   ]
+  },
+  {
+   "id": "DIGITAL_ARREST",
+   "label": "'Digital arrest' / fake officer script",
+   "group": "Pressure & Threat",
+   "cat": "govt_impersonation",
+   "weight": 34,
+   "why": "Fake police/CBI/customs 'officers' claim a parcel with drugs or a case in your name and keep you on a call — a known coercion script. Real agencies do not arrest or take money online.",
+   "patterns": [
+    "\\bdigital\\s+arrest\\b",
+    "\\b(?:stay|remain|keep)\\b[^.\\n]{0,15}\\b(?:on|in)\\s+(?:the\\s+)?(?:video\\s+)?call\\b",
+    "\\bdo\\s+not\\s+(?:disconnect|cut|end)\\b[^.\\n]{0,15}\\bcall\\b",
+    "\\b(?:drugs?|narcotics|contraband|illegal items?|fake passports?)\\b[^.\\n]{0,60}\\b(?:parcel|package|courier|aadhaar|seized|customs)\\b",
+    "\\b(?:parcel|package|courier|aadhaar|sim)\\b[^.\\n]{0,60}\\b(?:drugs?|narcotics|contraband|money laundering|illegal activit\\w+)\\b",
+    "\\b(?:cbi|ncb|enforcement directorate|cyber ?crime|narcotics|customs|police)\\b[^.\\n]{0,15}\\b(?:officer|inspector|department|team)\\b[^.\\n]{0,60}\\b(?:case|aadhaar|parcel|arrest|complaint)\\b",
+    "\\b(?:press|dial)\\s+\\d\\b[^.\\n]{0,25}\\b(?:officer|executive|speak|talk)\\b"
+   ]
+  },
+  {
+   "id": "UPI_PIN_TO_RECEIVE",
+   "label": "Asks for UPI PIN / QR scan to 'receive' money",
+   "group": "Credential Theft",
+   "cat": "marketplace_qr",
+   "weight": 34,
+   "neutralize": true,
+   "why": "Receiving money never needs your UPI PIN or a QR scan. Doing so sends money out of your account.",
+   "patterns": [
+    "\\b(?:enter|share|type|put|send)\\b[^.\\n]{0,30}\\bupi\\s*pin\\b",
+    "\\bupi\\s*pin\\b[^.\\n]{0,40}\\b(?:receive|get|credit)\\b",
+    "\\bscan\\b[^.\\n]{0,30}\\bqr\\b[^.\\n]{0,50}\\b(?:receive|get|credit)\\b",
+    "\\breceive\\b[^.\\n]{0,20}\\bmoney\\b[^.\\n]{0,40}\\b(?:scan|pin|qr)\\b",
+    "\\bscan\\b[^.\\n]{0,25}\\b(?:pin|password)\\b",
+    "\\bpin\\b[^.\\n]{0,15}\\b(?:daal|dal|dalo|enter|dalna)\\b",
+    "\\bqr\\b[^.\\n]{0,40}\\bscan\\b[^.\\n]{0,25}\\b(?:pin|payment|paisa|money)\\b"
+   ]
+  },
+  {
+   "id": "MARKETPLACE_OFFICER",
+   "label": "Buyer/seller 'army officer' or advance-payment story",
+   "group": "Social Engineering",
+   "cat": "marketplace_qr",
+   "weight": 20,
+   "why": "Fake buyers on classifieds often claim to be posted soldiers or officers and push unusual payment steps.",
+   "patterns": [
+    "\\b(?:army|crpf|cisf|bsf|air ?force|navy|military)\\b[^.\\n]{0,40}\\b(?:officer|posted|transfer\\w*|canteen|jawan)\\b",
+    "\\b(?:olx|quikr|facebook marketplace)\\b[^\\n]{0,70}\\b(?:advance|buy|pay|payment)\\b"
+   ]
+  },
+  {
+   "id": "TECH_SUPPORT_VIRUS",
+   "label": "Fake virus / device-infected alert",
+   "group": "Social Engineering",
+   "cat": "remote_access",
+   "weight": 26,
+   "why": "Claims your phone or computer is infected to push a call to 'support' or an app install that gives access to the device.",
+   "patterns": [
+    "\\b(?:virus(?:es)?|malware|trojan|spyware|hacked|infected)\\b[^.\\n]{0,40}\\b(?:device|phone|computer|laptop|pc|system|account)\\b",
+    "\\b(?:device|phone|computer|laptop|pc|system)\\b[^.\\n]{0,40}\\b(?:infected|hacked|compromised|at risk)\\b",
+    "\\bantivirus\\b[^.\\n]{0,30}\\b(?:expired|expires|renew\\w*)\\b",
+    "\\bmicrosoft\\b[^.\\n]{0,30}\\bsupport\\b",
+    "\\bdo not (?:switch off|restart|shut ?down)\\b"
+   ]
+  },
+  {
+   "id": "UTILITY_DISCONNECTION",
+   "label": "Utility / service disconnection threat",
+   "group": "Pressure & Threat",
+   "cat": null,
+   "weight": 22,
+   "why": "Threatens to cut gas, water, broadband, DTH or a mobile connection over an 'unpaid bill' unless you act now.",
+   "patterns": [
+    "\\b(?:gas|lpg|water|broadband|internet|dth|postpaid|mobile|fastag|connection|service|supply)\\b[^.\\n]{0,60}\\b(?:disconnect\\w*|discontinu\\w*|disabled|deactivat\\w+|barred|stopped|cut|blocked|suspended|terminated)\\b[^.\\n]{0,40}\\b(?:today|tonight|tomorrow|unpaid|bill|due|pending)\\b"
+   ]
+  },
+  {
+   "id": "PERSONAL_DATA_REQUEST",
+   "label": "Asks you to send ID / card / bank details",
+   "group": "Credential Theft",
+   "cat": "phishing",
+   "weight": 20,
+   "neutralize": true,
+   "why": "Asking for Aadhaar, PAN, card or bank details by message is how identity and account takeover frauds start.",
+   "patterns": [
+    "\\b(?:send|share|submit|provide|give|reply with|upload|whatsapp)\\b[^.\\n]{0,35}\\b(?:aadhaar|aadhar|pan(?: card)?|card number|cvv|expiry|bank details|account details|account number|selfie|photo id|passport|upi pin|atm pin|password)\\b",
+    "\\b(?:enter|type|confirm)\\b[^.\\n]{0,25}\\b(?:password|passcode|login (?:id|details)|card details)\\b"
+   ]
+  },
+  {
+   "id": "SECURITY_ALERT_BAIT",
+   "label": "Fake 'unusual activity' security alert",
+   "group": "Credential Theft",
+   "cat": "phishing",
+   "weight": 16,
+   "why": "A scary 'suspicious login / unusual activity' alert is used to make you click a fake sign-in page.",
+   "patterns": [
+    "\\b(?:unusual|suspicious|unauthori[sz]ed|malicious)\\s+(?:activity|log[- ]?in|sign[- ]?in|access|attempt)s?\\b",
+    "\\byour\\s+(?:account|device|phone|number)\\b[^.\\n]{0,25}\\b(?:compromised|hacked|at risk)\\b"
+   ]
+  },
+  {
+   "id": "CHAT_REDIRECT",
+   "label": "Pushes you onto WhatsApp / Telegram",
+   "group": "Social Engineering",
+   "cat": null,
+   "weight": 10,
+   "why": "Moves the conversation to a private chat the sender controls, away from official channels.",
+   "patterns": [
+    "\\b(?:message|msg|text|contact|chat|dm|apply|reach|connect|join|whatsapp)\\b[^.\\n]{0,20}\\b(?:on|via|at|through|us on|me on)\\s+(?:whatsapp|telegram)\\b",
+    "\\b(?:whatsapp|telegram)\\b[^.\\n]{0,12}\\b(?:now|karein|karo|kare)\\b"
+   ]
+  },
+  {
+   "id": "DONATION_APPEAL",
+   "label": "Urgent donation / relief-fund appeal",
+   "group": "Lure & Reward",
+   "cat": "charity_fake",
+   "weight": 12,
+   "why": "Emotional appeals for donations to a personal UPI ID are a common fake-charity lure.",
+   "patterns": [
+    "\\b(?:donat\\w+|relief fund|help the needy|save (?:lives|a child))\\b"
+   ]
+  },
+  {
+   "id": "WRONG_TRANSFER",
+   "label": "'Sent money by mistake, please return it' story",
+   "group": "Payment Demand",
+   "cat": "upi_payment",
+   "weight": 30,
+   "why": "A stranger says they paid you by mistake and asks you to send it back. Scammers use fake or reversible credits so you lose real money.",
+   "patterns": [
+    "\\bby\\s+mistake\\b[^\\n]{0,80}\\b(?:return|refund|send back|transfer back|give back)\\b",
+    "\\b(?:return|send back|refund|give back)\\b[^\\n]{0,40}\\b(?:wrongly|mistakenly|by mistake)\\b",
+    "\\bwrong(?:ly)?\\s+(?:transfer|transaction|payment|number)\\b[^\\n]{0,80}\\b(?:return|refund|send back)\\b"
+   ]
+  },
+  {
+   "id": "WINDFALL_SHARE",
+   "label": "Unclaimed-funds / inheritance windfall offer",
+   "group": "Lure & Reward",
+   "cat": "lottery",
+   "weight": 30,
+   "why": "A stranger offers a share of dormant, unclaimed or inherited money — an advance-fee con that ends in 'taxes' and 'transfer charges'.",
+   "patterns": [
+    "\\b(?:dormant|unclaimed|abandoned|inheritance|deceased)\\b[^.\\n]{0,50}\\b(?:account|balance|funds?|money|estate|amount)\\b",
+    "\\b(?:split|share)\\b[^.\\n]{0,15}\\b(?:50[- ]?50|equally|\\d+\\s?%)\\b",
+    "\\bnext of kin\\b",
+    "\\b(?:million|lakh|crore)s?\\b[^.\\n]{0,30}\\b(?:transfer|beneficiary|inherit\\w*)\\b"
+   ]
+  },
+  {
+   "id": "UNKNOWN_APPROACH",
+   "label": "Stranger approach ('got your number from...')",
+   "group": "Social Engineering",
+   "cat": null,
+   "weight": 12,
+   "why": "Scammers open with a vague reason for contacting you; genuine businesses already know who you are.",
+   "patterns": [
+    "\\b(?:got|found|received|took)\\s+your\\s+(?:number|contact|details)\\b[^.\\n]{0,25}\\b(?:from|through|via)\\b",
+    "\\bi\\s+(?:am|m)\\s+(?:a\\s+|an\\s+|the\\s+)?(?:bank manager|lawyer|barrister|diplomat|army officer|doctor)\\b"
+   ]
+  },
+  {
+   "id": "UNEXPECTED_CHARGE",
+   "label": "Unexpected charge + 'if not you, call' bait",
+   "group": "Social Engineering",
+   "cat": "refund",
+   "weight": 20,
+   "why": "Shows a surprise purchase or renewal and tells you to phone a 'desk' to cancel it — the call connects you to the scammer.",
+   "patterns": [
+    "\\b(?:charged|debited|renewed|renewing|deducted|purchase|order|payment|subscription)\\b[^.\\n]{0,60}\\b(?:if (?:this was )?not you|if you did not|if you don't recognize|not authori[sz]ed)\\b[^\\n]{0,80}\\b(?:call|contact|dial|cancel)\\b"
+   ]
+  },
+  {
+   "id": "ROMANCE_ADVANCE",
+   "label": "Overseas romance / gift-parcel story",
+   "group": "Social Engineering",
+   "cat": "romance_advance",
+   "weight": 26,
+   "why": "A lonely stranger abroad promises a gift or money and then asks for 'shipping' or 'customs' payments — a romance advance-fee scam.",
+   "patterns": [
+    "\\b(?:lonely|widow(?:er)?|single)\\b[^.\\n]{0,60}\\b(?:soldier|army|doctor|engineer|oil rig|abroad|syria|afghanistan|london|usa)\\b",
+    "\\b(?:soldier|army|diplomat)\\b[^.\\n]{0,60}\\b(?:syria|afghanistan|iraq|yemen|abroad|overseas|deployed)\\b",
+    "\\b(?:send|ship)\\w*\\s+you\\b[^.\\n]{0,25}\\b(?:box|parcel|gift|package)\\b[^.\\n]{0,40}\\b(?:money|gold|cash|funds|pounds|dollars|jewel\\w*)\\b",
+    "\\b(?:box|trunk|parcel)\\s+of\\s+(?:money|gold|cash|dollars)\\b",
+    "\\bi (?:love|miss|need) you\\b[^.\\n]{0,40}\\b(?:send|pay|gift|parcel|money)\\b",
+    "\\bgift\\b[^.\\n]{0,30}\\b(?:pounds|dollars|usd|euros?)\\b"
+   ]
   }
  ],
  "neutralizers": [
   "\\b(?:do not|don't|dont|never|not)\\s+(?:to\\s+)?(?:share|disclose|give|tell|reveal)\\b[^.\\n]{0,60}\\b(?:otp|pin|cvv|password|passcode|code)\\b[^.\\n]{0,30}",
-  "\\b(?:otp|pin|cvv|password)\\b[^.\\n]{0,20}\\b(?:is|are)\\s+(?:confidential|secret|private)\\b"
+  "\\b(?:otp|pin|cvv|password)\\b[^.\\n]{0,20}\\b(?:is|are)\\s+(?:confidential|secret|private)\\b",
+  "\\b(?:do not|don't|dont|never|avoid)\\s+(?:to\\s+)?(?:install|download|open|click)\\b[^.\\n;,:]{0,40}",
+  "\\b(?:fraudsters?|scammers?|cheats|criminals)\\b[^.\\n;,]{0,110}"
  ],
  "legit": {
   "otp_warning": {
@@ -364,6 +703,36 @@
    "noun": "phishing",
    "short": "PHSH"
   },
+  "loan_fraud": {
+   "label": "Fake Loan / Loan-App Harassment",
+   "noun": "loan fraud",
+   "short": "LOAN"
+  },
+  "family_emergency": {
+   "label": "Family / Friend Impersonation",
+   "noun": "impersonation scam",
+   "short": "KIN"
+  },
+  "sextortion_blackmail": {
+   "label": "Blackmail / Sextortion",
+   "noun": "blackmail scam",
+   "short": "BLKM"
+  },
+  "marketplace_qr": {
+   "label": "Marketplace / QR-Code Payment Scam",
+   "noun": "QR payment scam",
+   "short": "QRPY"
+  },
+  "charity_fake": {
+   "label": "Fake Charity / Donation Appeal",
+   "noun": "charity scam",
+   "short": "CHAR"
+  },
+  "romance_advance": {
+   "label": "Romance / Overseas Gift Scam",
+   "noun": "romance scam",
+   "short": "ROMA"
+  },
   "none": {
    "label": "No scam pattern detected",
    "noun": "benign",
@@ -382,6 +751,63 @@
    "Add the extracted identifiers to the case file and watch-list them for repeat sightings.",
    "Treat matches against the demo database as leads only — corroborate with verified sources before any attribution."
   ],
+  "loan_fraud": {
+   "user": [
+    "A real lender never asks you to pay a fee before the loan is paid out. Do not pay.",
+    "Use only RBI-regulated banks and NBFCs. Never install a loan app from a link or give it access to your contacts and photos."
+   ],
+   "inv": [
+    "Collect the app package name, payment accounts and call-back numbers; loan-app rings reuse them.",
+    "Report the app to CERT-In / the RBI Sachet portal and request takedown."
+   ]
+  },
+  "family_emergency": {
+   "user": [
+    "Call the person on their OLD number, or another family member, before sending any money.",
+    "Ask a question only the real person can answer. Be extra careful when the message says 'do not call'."
+   ],
+   "inv": [
+    "Trace the UPI handle or account that receives the 'urgent' transfer and request a freeze.",
+    "Check whether the same account appears in other victims' reports."
+   ]
+  },
+  "sextortion_blackmail": {
+   "user": [
+    "Do not pay. Paying almost always leads to more demands. Stop replying, block the number and take screenshots.",
+    "Report at 1930 or cybercrime.gov.in. If intimate images are involved, StopNCII.org can help block their spread."
+   ],
+   "inv": [
+    "Preserve call recordings, screenshots and chat exports with timestamps.",
+    "Request account and subscriber details for the number and payment handle; check for links to other victims."
+   ]
+  },
+  "marketplace_qr": {
+   "user": [
+    "You never need to enter your UPI PIN or scan a QR code to RECEIVE money. Doing so sends money out.",
+    "Be careful with buyers who insist on 'advance' or claim to be a posted army officer."
+   ],
+   "inv": [
+    "Trace the QR / collect-request payee and request a freeze.",
+    "Check the classified listing account for other victims."
+   ]
+  },
+  "romance_advance": {
+   "user": [
+    "Never pay 'shipping', 'customs' or 'release' fees to someone you have only met online. The gift or money does not exist.",
+    "Stop contact, block the profile and report it at 1930 or cybercrime.gov.in."
+   ],
+   "inv": [
+    "Trace the fee-payment accounts and the profile/phone used; romance rings reuse mule accounts and photos."
+   ]
+  },
+  "charity_fake": {
+   "user": [
+    "Donate only through the charity's official website or app. Check the organisation's registration before paying a personal UPI ID."
+   ],
+   "inv": [
+    "Trace the UPI handle; check for the same handle in other 'relief fund' messages."
+   ]
+  },
   "electricity": {
    "user": [
     "Verify any dues only through the official provider app/website or the number printed on your bill.",

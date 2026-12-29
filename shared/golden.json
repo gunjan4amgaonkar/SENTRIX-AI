@@ -19,10 +19,11 @@
     "ORG_DOMAIN_MISMATCH:12",
     "PAYMENT_TO_HANDLE:10",
     "UPI_PAYMENT_REQUEST:22",
-    "URGENCY:14"
+    "URGENCY:14",
+    "UTILITY_DISCONNECTION:22"
    ],
-   "raw": 153,
-   "total": 96,
+   "raw": 175,
+   "total": 98,
    "severity": "HIGH",
    "floor": null,
    "category": "electricity",
@@ -50,24 +51,24 @@
    ],
    "ambiguous": [],
    "indicators": [
-    "APK_FILE:28",
+    "APK_FILE:34",
     "DOMAIN_RISK:22",
     "IMPERSONATION:8",
     "ORG_DOMAIN_MISMATCH:12",
     "URGENCY:14"
    ],
-   "raw": 100,
-   "total": 86,
+   "raw": 106,
+   "total": 88,
    "severity": "HIGH",
    "floor": null,
    "category": "apk_malware",
    "dna": "SDNA-2650-C038",
    "matches": [
     "SYN-2025-0104:identifier:0.72",
-    "SYN-2025-0105:identifier:0.55"
+    "SYN-2025-0105:identifier:0.63"
    ],
    "warnings": [
-    "Warning: This domain appeared in 2 previous reports across 2 categories (APK malware, banking/KYC fraud)."
+    "Warning: This domain appeared in 2 previous APK malware reports."
    ]
   }
  },
@@ -86,10 +87,11 @@
     "DOMAIN_RISK:10",
     "FAKE_SUPPORT:12",
     "LOTTERY_PRIZE:24",
+    "PRIZE_CLAIM:30",
     "UPI_PAYMENT_REQUEST:22"
    ],
-   "raw": 109,
-   "total": 89,
+   "raw": 139,
+   "total": 95,
    "severity": "HIGH",
    "floor": null,
    "category": "lottery",
@@ -118,11 +120,12 @@
    "ambiguous": [],
    "indicators": [
     "INVESTMENT_RETURNS:24",
+    "INVEST_GUARANTEE:30",
     "PAYMENT_TO_HANDLE:10",
     "UPI_PAYMENT_REQUEST:22"
    ],
-   "raw": 74,
-   "total": 73,
+   "raw": 104,
+   "total": 87,
    "severity": "HIGH",
    "floor": null,
    "category": "investment",
@@ -212,16 +215,17 @@
    "ambiguous": [],
    "indicators": [
     "ADVANCE_FEE:18",
+    "DIGITAL_ARREST:34",
     "FAKE_SUPPORT:12",
-    "GOVT_LEGAL_THREAT:26",
+    "GOVT_LEGAL_THREAT:30",
     "IMPERSONATION:8",
     "PAYMENT_TO_HANDLE:10",
     "SECRECY:10",
     "UPI_PAYMENT_REQUEST:22",
     "URGENCY:14"
    ],
-   "raw": 133,
-   "total": 94,
+   "raw": 171,
+   "total": 98,
    "severity": "HIGH",
    "floor": null,
    "category": "govt_impersonation",
@@ -245,12 +249,13 @@
    "ambiguous": [],
    "indicators": [
     "ADVANCE_FEE:18",
+    "JOB_EARNING_PROMISE:30",
     "JOB_TASK:22",
     "PAYMENT_TO_HANDLE:10",
     "SHORT_LINK:6"
    ],
-   "raw": 64,
-   "total": 64,
+   "raw": 94,
+   "total": 84,
    "severity": "HIGH",
    "floor": null,
    "category": "job_task",
@@ -366,9 +371,9 @@
    "ambiguous": [],
    "indicators": [
     "ACCOUNT_SUSPENSION:18",
-    "REMOTE_ACCESS:28"
+    "REMOTE_ACCESS:30"
    ],
-   "raw": 46,
+   "raw": 48,
    "total": 60,
    "severity": "HIGH",
    "floor": "Floor: remote-access tool request",
@@ -638,11 +643,12 @@
    "ambiguous": [],
    "indicators": [
     "INVESTMENT_RETURNS:24",
+    "INVEST_GUARANTEE:30",
     "SHORT_LINK:6",
     "UPI_PAYMENT_REQUEST:22"
    ],
-   "raw": 60,
-   "total": 60,
+   "raw": 90,
+   "total": 82,
    "severity": "HIGH",
    "floor": null,
    "category": "investment",
@@ -671,8 +677,8 @@
    "category": "lottery",
    "dna": "SDNA-EF24-C0E1",
    "matches": [
-    "SYN-2025-0107:identifier:0.71",
-    "SYN-2025-0106:identifier:0.62"
+    "SYN-2025-0107:identifier:0.7",
+    "SYN-2025-0106:identifier:0.61"
    ],
    "warnings": [
     "Warning: This domain appeared in 2 previous lottery scam reports."
