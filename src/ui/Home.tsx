@@ -11,9 +11,9 @@ const GUARD_APK_PAGE = 'https://github.com/gunjan4amgaonkar/SENTRIX-AI/releases/
 // Mobile start screen: one obvious action, one emergency action, and every other feature one tap away (nothing hidden in a menu).
 const TILES: { id: Route; icon: React.ReactNode; title: string; hint: string; tone: string }[] = [
   { id: 'dashboard', icon: <LuLayoutDashboard size={22} />, title: 'Dashboard', hint: 'The big picture of scams', tone: 'a' },
-  { id: 'network', icon: <LuNetwork size={22} />, title: 'Scam Network', hint: 'See which scams are linked', tone: 'b' },
-  { id: 'history', icon: <LuHistory size={22} />, title: 'My checks', hint: 'Everything you analyzed', tone: 'c' },
-  { id: 'incidents', icon: <LuDatabase size={22} />, title: 'Known cases', hint: 'Browse reported scams', tone: 'd' },
+  { id: 'network', icon: <LuNetwork size={22} />, title: 'Scam DNA Network', hint: 'See which scams are linked', tone: 'b' },
+  { id: 'history', icon: <LuHistory size={22} />, title: 'Evidence History', hint: 'Everything you analyzed', tone: 'c' },
+  { id: 'incidents', icon: <LuDatabase size={22} />, title: 'Incident Intelligence', hint: 'Browse reported scams', tone: 'd' },
   { id: 'reports', icon: <LuFileText size={22} />, title: 'Reports', hint: 'Download a PDF report', tone: 'e' },
   { id: 'settings', icon: <LuSettings size={22} />, title: 'Settings', hint: 'AI and app options', tone: 'f' },
 ];
@@ -65,7 +65,7 @@ export function Home() {
         </div>
       )}
 
-      <div className="hm-h">Everything else</div>
+      <div className="hm-h">All features</div>
       <div className="hm-grid">
         {TILES.map(t => (
           <div key={t.id} className={`hm-tile t-${t.tone}`} {...press(() => actions.go(t.id))} aria-label={t.title} data-testid={`home-tile-${t.id}`}>

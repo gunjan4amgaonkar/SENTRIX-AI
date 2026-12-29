@@ -181,7 +181,7 @@ html, body, #root { height: 100%; height: 100dvh; }
 .scroll { min-height: 0; overscroll-behavior: contain; }
 #sentrix-install[hidden] { display: none !important; }
 #sentrix-install:not([hidden]) { display: inline-flex !important; align-items: center; gap: 8px; position: fixed; right: 20px; bottom: 20px; z-index: 25; padding: 10px 16px; border: 0; border-radius: 12px; color: #fff; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, #5b6cff, #8a6bff); box-shadow: 0 12px 28px -10px #6a5cff; }
-@media (max-width: 860px) { #sentrix-install:not([hidden]) { right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); } }
+@media (max-width: 860px) { #sentrix-install:not([hidden]) { right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); } }
 /* <<< SENTINEL-FIXES <<< */
 
 /* >>> SENTINEL-PHONE-FIT >>> */
@@ -189,7 +189,7 @@ html, body, #root { height: 100%; height: 100dvh; }
   html, body, #root { width: 100%; max-width: 100vw; overflow-x: hidden; }
   .app { grid-template-columns: minmax(0, 1fr); width: 100%; }
   .main, .scroll, .wrap { width: 100%; max-width: 100%; min-width: 0; }
-  .scroll { padding: 14px 12px calc(88px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+  .scroll { padding: 14px 12px calc(24px + env(safe-area-inset-bottom)); overflow-x: hidden; }
   .grid, .g2, .g3, .g-main { grid-template-columns: minmax(0, 1fr); }
   .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .card, .card-b, .card-h, .lead, .ind, .match { min-width: 0; max-width: 100%; }
@@ -414,38 +414,14 @@ textarea, .evidence-box { font-family: var(--sx-mono); }
 @media (max-width: 560px) { .card.sx-db .sx-row { grid-template-columns: minmax(90px, 1fr) minmax(0, 1.2fr) 22px 40px; gap: 8px; } .card.sx-db .db-stats { gap: 18px; padding: 14px; } }
 /* <<< SENTINEL-DBCARD <<< */
 
-/* >>> SENTINEL-MOBILE-BOTTOM-NAV >>> */
-/* Mobile only (<=860px): left rail replaced by fixed bottom bar + hamburger sheet. Desktop untouched. */
-.mbar, .mback, .msheet { display: none; }
+/* >>> SENTINEL-MOBILE-NAV >>> */
+/* Mobile only (<=860px): the left rail is replaced by a hamburger button + left menu (see .mdrawer). There is no bottom bar. Desktop untouched. */
 @media (max-width: 860px) {
   .side { display: none !important; }
   .main { margin-left: 0; width: 100%; }
-  .toast { left: 12px; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom)); }
-  .mbar {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch;
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
-    height: calc(62px + env(safe-area-inset-bottom)); padding: 6px 6px env(safe-area-inset-bottom);
-    border-top: 1px solid rgba(120, 140, 220, .12);
-  }
-  .mbar button, .msheet button { background: none; border: 0; color: var(--muted); }
-  .mbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 0; border-radius: 10px; font-size: 10.5px; line-height: 1.1; }
-  .mbar .mi, .msheet .mi { position: relative; display: grid; place-items: center; width: 40px; height: 28px; border-radius: 10px; }
-  .mbar .mi svg, .msheet .mi svg { width: 19px; height: 19px; }
-  .mbar button.on { color: #fff; }
-  .mbar button.on .mi, .msheet button.on .mi { background: linear-gradient(135deg, #5b6cff, #8a6bff); color: #fff; box-shadow: 0 8px 18px -10px #6a5cff; }
-  .mbar .ml { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .mb-badge { position: absolute; top: -3px; right: 1px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px; background: #5b6cff; color: #fff; font-size: 9px; line-height: 15px; text-align: center; }
-  .mback { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(3, 6, 16, .55); }
-  .msheet {
-    display: flex; flex-direction: column; gap: 4px; position: fixed; left: 10px; right: 10px; z-index: 41;
-    bottom: calc(70px + env(safe-area-inset-bottom)); padding: 8px; border-radius: 14px;
-    background: #0a1022; border: 1px solid rgba(120, 140, 220, .22); box-shadow: 0 -16px 40px -12px rgba(0, 0, 0, .6);
-  }
-  .msheet button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 10px 6px 6px; border-radius: 10px; font-size: 14px; text-align: left; }
-  .msheet button.on { color: #fff; background: rgba(85, 104, 255, .18); }
-  .mb-count { margin-left: auto; font-size: 11px; color: var(--dim); font-family: var(--mono); }
+  .toast { left: 12px; right: 12px; bottom: calc(18px + env(safe-area-inset-bottom)); }
 }
-/* <<< SENTINEL-MOBILE-BOTTOM-NAV <<< */
+/* <<< SENTINEL-MOBILE-NAV <<< */
 
 /* "I already paid" selectable rows (div role=checkbox, not <button>, so the global button theme does not repaint them) */
 .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line2); background: rgba(255, 255, 255, .03); color: var(--text); cursor: pointer; user-select: none; font-size: 13.5px; }
@@ -499,12 +475,6 @@ html[data-theme="light"] .n-label { fill: #25325a; }
 html[data-theme="light"] .report-paper { box-shadow: 0 12px 40px -18px rgba(30, 45, 110, .4); }
 html[data-theme="light"] td { border-bottom-color: var(--line); }
 html[data-theme="light"] .btn.primary { color: #fff; }
-@media (max-width: 860px) {
-  html[data-theme="light"] .mbar, html[data-theme="light"] .msheet { background: #ffffff; border-color: var(--line2); box-shadow: 0 -12px 32px -14px rgba(30, 45, 110, .35); }
-  html[data-theme="light"] .mbar button, html[data-theme="light"] .msheet button { color: var(--muted) !important; background: none !important; }
-  html[data-theme="light"] .mbar button.on, html[data-theme="light"] .msheet button.on { color: var(--text) !important; }
-  html[data-theme="light"] .mbar button.on .mi, html[data-theme="light"] .msheet button.on .mi { color: #fff; }
-}
 
 /* danger buttons: readable in both themes (the global theme paints every button violet and every "danger" class red) */
 button.danger, .btn.danger { background: linear-gradient(135deg, #d6455a, #b02a43) !important; color: #fff !important; }
@@ -594,18 +564,6 @@ html[data-theme="light"] .t-d .hm-ic { color: #b45309; } html[data-theme="light"
   .page-head.row { flex-wrap: wrap; gap: 12px; }
   .page-head.row > .sp { display: none; }
   .page-head.row > .btn, .page-head.row > button { width: 100%; justify-content: center; }
-  /* bottom bar: five tabs, plain icons, clear active state (overrides the global violet button theme) */
-  .mbar button { background: transparent !important; border: 0 !important; box-shadow: none !important; color: #8f9cd0 !important; font-size: 11px; font-weight: 600; }
-  .mbar button.on { color: #fff !important; }
-  .mbar .mi { width: 52px; height: 30px; border-radius: 15px; }
-  .mbar button.on .mi { background: linear-gradient(135deg, #5b6cff, #8a6bff) !important; color: #fff; box-shadow: 0 8px 18px -10px #6a5cff; }
-  .mbar button.sos { color: #fb7185 !important; }
-  .mbar button.sos .mi { background: rgba(251, 113, 133, .14); }
-  .mbar button.sos.on .mi { background: linear-gradient(135deg, #e11d48, #fb7185) !important; color: #fff; }
-  html[data-theme="light"] .mbar button { color: #5a678c !important; }
-  html[data-theme="light"] .mbar button.on { color: #14203d !important; }
-  html[data-theme="light"] .mbar button.sos { color: #be123c !important; }
-  html[data-theme="light"] .mbar button.on .mi, html[data-theme="light"] .mbar button.sos.on .mi { color: #fff; }
 }
 
 /* Home: install / Auto-Guard cards */
@@ -617,3 +575,36 @@ html[data-theme="light"] .t-d .hm-ic { color: #b45309; } html[data-theme="light"
 html[data-theme="light"] .hm-get { border-color: rgba(60, 80, 160, .2); } html[data-theme="light"] .hm-get .hm-ic { color: #4a56e6; } html[data-theme="light"] .hm-get.guard .hm-ic { color: #047857; }
 
 @media (max-width: 860px) { .top .hbtn { min-height: 0 !important; height: 36px; padding: 0 12px; border-radius: 12px !important; } .top .hbtn.ghost { width: 36px; padding: 0; justify-content: center; } .top h1 { font-size: 16px; } }
+
+/* ---------- Mobile left menu (hamburger): every feature, real names. Hidden on desktop. ---------- */
+.mdrawer { display: none; }
+.top .mburger { display: none !important; }
+@media (max-width: 860px) {
+  .top .mburger { display: inline-flex !important; padding: 8px 9px; margin-right: -2px; }
+  .mdrawer { display: block; position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  .mdrawer-bg { position: absolute; inset: 0; background: rgba(3, 6, 18, .6); opacity: 0; transition: opacity .2s ease; }
+  .mdrawer-sheet { position: absolute; top: 0; bottom: 0; left: 0; width: min(310px, 86vw); display: flex; flex-direction: column; gap: 4px; overflow-y: auto; padding: calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)); background: #0a1022; border-right: 1px solid rgba(120, 140, 220, .2); box-shadow: 18px 0 44px -18px rgba(0, 0, 0, .65); transform: translateX(-104%); transition: transform .22s ease; visibility: hidden; }
+  .mdrawer.open { pointer-events: auto; } .mdrawer.open .mdrawer-bg { opacity: 1; } .mdrawer.open .mdrawer-sheet { transform: none; visibility: visible; }
+  .md-brand { display: flex; align-items: center; gap: 10px; padding: 2px 4px 14px; }
+  .md-brand img { width: 38px; height: 38px; border-radius: 10px; }
+  .md-brand > div:nth-child(2) { flex: 1; min-width: 0; }
+  .md-brand b { display: block; font-size: 15px; letter-spacing: .05em; color: var(--text); }
+  .md-brand small { display: block; font-size: 9.5px; letter-spacing: .1em; color: var(--dim); }
+  .md-close { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--muted); cursor: pointer; border: 1px solid rgba(120, 140, 220, .22); }
+  .md-item { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 10px; border-radius: 12px; color: var(--text); font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .md-item .md-ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: rgba(120, 140, 220, .14); color: var(--muted); }
+  .md-item .md-t { flex: 1; min-width: 0; }
+  .md-item .md-n { flex: none; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: rgba(120, 140, 220, .18); color: var(--muted); font-size: 11.5px; text-align: center; }
+  .md-item.on { background: linear-gradient(135deg, #5b6cff, #8a6bff); color: #fff; }
+  .md-item.on .md-ic { background: rgba(255, 255, 255, .2); color: #fff; } .md-item.on .md-n { background: rgba(255, 255, 255, .22); color: #fff; }
+  .md-item.sos .md-ic { background: rgba(244, 63, 94, .16); color: #fb7185; }
+  .md-item.sos.on .md-ic { background: rgba(255, 255, 255, .2); color: #fff; }
+  .md-foot { margin-top: auto; padding: 12px 6px 2px; font-size: 11.5px; line-height: 1.45; color: var(--dim); }
+}
+html[data-theme="light"] .mdrawer-sheet { background: #ffffff; border-color: var(--line2); box-shadow: 18px 0 44px -18px rgba(30, 45, 110, .35); }
+html[data-theme="light"] .md-item { color: var(--text); } html[data-theme="light"] .md-item .md-ic { background: #eef1fb; color: #4a5a85; }
+html[data-theme="light"] .md-item .md-n { background: #e4e9f8; color: #46557a; } html[data-theme="light"] .md-item.on { color: #fff; }
+html[data-theme="light"] .md-item.on .md-ic { background: rgba(255, 255, 255, .22); color: #fff; } html[data-theme="light"] .md-item.sos .md-ic { background: #fde7ec; color: #d6264a; }
+html[data-theme="light"] .md-close { color: #46557a; border-color: var(--line2); } html[data-theme="light"] .mdrawer-bg { background: rgba(30, 40, 80, .38); }
+/* narrow phones: keep the page title readable next to the menu button (Install becomes an icon) */
+@media (max-width: 430px) { .top .hbtn .hbtn-t { display: none; } .top .hbtn { padding: 8px 10px; } .top .pill { padding-left: 8px; padding-right: 8px; } }

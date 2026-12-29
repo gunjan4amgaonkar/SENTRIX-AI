@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield, LuSiren, LuHouse, LuDownload, LuSun, LuMoon } from 'react-icons/lu';
+import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield, LuSiren, LuHouse, LuDownload, LuSun, LuMoon, LuMenu, LuX } from 'react-icons/lu';
 import { getDb, actions, useStore, syncRouteFromHash } from './store';
 import type { Route } from './store';
 import { Dashboard } from './Dashboard';
@@ -20,16 +20,14 @@ const NAV: { id: Route; label: string; icon: React.ReactNode }[] = [
   { id: 'history', label: 'Evidence History', icon: <LuHistory size={17} /> }, { id: 'reports', label: 'Reports', icon: <LuFileText size={17} /> }, { id: 'emergency', label: 'I Already Paid', icon: <LuSiren size={17} /> }, { id: 'settings', label: 'Settings', icon: <LuSettings size={17} /> },
 ];
 const TITLES: Record<Route, string> = { home: 'SENTINEL', dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', emergency: 'I Already Paid', settings: 'Settings' };
-// Mobile only: five always-visible tabs (no hidden menu). Dashboard, Incidents, Reports and Settings are tiles on the Home screen.
-const MOBILE_TABS: { id: Route; label: string; icon: React.ReactNode }[] = [
-  { id: 'home', label: 'Home', icon: <LuHouse size={19} /> }, { id: 'analyze', label: 'Check', icon: <LuRadar size={19} /> }, { id: 'emergency', label: 'I paid', icon: <LuSiren size={19} /> },
-  { id: 'history', label: 'History', icon: <LuHistory size={19} /> }, { id: 'network', label: 'Network', icon: <LuNetwork size={19} /> },
-];
+// Mobile only: there is no bottom bar. EVERY feature (with its real name) is in the left menu behind the hamburger button.
 const DESKTOP_MQ = '(min-width: 861px)';
+const DRAWER_NAV: { id: Route; label: string; icon: React.ReactNode }[] = [{ id: 'home', label: 'Home', icon: <LuHouse size={18} /> }, ...NAV.map(n => ({ ...n, icon: n.icon }))];
 
 export function App() {
   const s = useStore(); const isInstalled = useInstalled(); const theme = useTheme();
   const [peeked, setPeeked] = useState<Route | null>(null);
+  const [drawer, setDrawer] = useState(false);
   const [desktopNav, setDesktopNav] = useState(() => typeof window !== 'undefined' && window.matchMedia(DESKTOP_MQ).matches);
   const sideRef = useRef<HTMLElement>(null);
 
@@ -50,7 +48,13 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => { setPeeked(null); document.getElementById('main')?.scrollTo({ top: 0 }); }, [s.route]);
+  useEffect(() => { setPeeked(null); setDrawer(false); document.getElementById('main')?.scrollTo({ top: 0 }); }, [s.route]);
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawer(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawer]);
 
   useEffect(() => {
     if (!peeked) return;
@@ -102,7 +106,7 @@ export function App() {
         <div className="side-foot"><div className="row"><span style={{ width: 8, height: 8, borderRadius: 8, background: '#34d399', boxShadow: '0 0 8px #34d399' }} /><b style={{ fontSize: 12.5 }}>Local-only analysis</b></div><div style={{ marginTop: 4 }}>Evidence never leaves this browser. Case data is synthetic demo intelligence.</div></div>
       </aside>
       <div className="main">
-        <header className="top"><h1>{TITLES[s.route]}</h1><span className="sub">PS 02 · Suspicious Evidence &amp; Scam Threat Analyzer</span><span className="sp" />
+        <header className="top"><button type="button" className="hbtn ghost mburger" data-testid="menu-btn" onClick={() => setDrawer(true)} aria-label="Open the menu with all features" aria-expanded={drawer}><LuMenu size={19} /></button><h1>{TITLES[s.route]}</h1><span className="sub">PS 02 · Suspicious Evidence &amp; Scam Threat Analyzer</span><span className="sp" />
           <span className="pill info eng" title="Level 1 engine runs in your browser">ENGINE · IN-BROWSER</span>
           <span className={`pill ${s.health?.ok ? 'info' : 'neutral'}`}><span className="pt-l">BACKEND · </span>{s.health?.ok ? 'ONLINE' : 'OFFLINE'}</span>
           {!isInstalled && <button type="button" className="hbtn" data-testid="install-btn" onClick={() => { void installApp(); }} title="Install SENTINEL AI as an app"><LuDownload size={15} /><span className="hbtn-t">Install</span></button>}
@@ -112,18 +116,23 @@ export function App() {
           {s.route === 'history' && <History />}{s.route === 'reports' && <Reports />}{s.route === 'emergency' && <Emergency />}{s.route === 'settings' && <Settings />}
         </main>
       </div>
-      <nav className="mbar" aria-label="Primary mobile">
-        {MOBILE_TABS.map(n => {
-          const active = s.route === n.id;
-          const b = badge(n.id);
-          return (
-            <button key={n.id} type="button" className={[active ? 'on' : '', n.id === 'emergency' ? 'sos' : ''].filter(Boolean).join(' ') || undefined} onClick={() => { if (active) document.getElementById('main')?.scrollTo({ top: 0, behavior: 'smooth' }); else actions.go(n.id); }} aria-current={active ? 'page' : undefined} aria-label={n.label} data-testid={`mnav-${n.id}`}>
-              <span className="mi" aria-hidden="true">{n.icon}{b ? <span className="mb-badge">{b}</span> : null}</span>
-              <span className="ml">{n.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      <div className={`mdrawer${drawer ? ' open' : ''}`} aria-hidden={!drawer} data-testid="drawer">
+        <div className="mdrawer-bg" onClick={() => setDrawer(false)} />
+        <nav className="mdrawer-sheet" aria-label="All features">
+          <div className="md-brand"><img src="icon-192.png" alt="" width="38" height="38" /><div><b>SENTINEL</b><small>SCAM EVIDENCE INTELLIGENCE</small></div>
+            <div role="button" tabIndex={drawer ? 0 : -1} className="md-close" aria-label="Close the menu" data-testid="drawer-close" onClick={() => setDrawer(false)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDrawer(false); } }}><LuX size={18} /></div></div>
+          {DRAWER_NAV.map(n => {
+            const active = s.route === n.id; const b = badge(n.id);
+            const go = () => { if (active) setDrawer(false); else actions.go(n.id); };
+            return (
+              <div key={n.id} role="button" tabIndex={drawer ? 0 : -1} className={['md-item', active ? 'on' : '', n.id === 'emergency' ? 'sos' : ''].filter(Boolean).join(' ')} onClick={go} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }} aria-current={active ? 'page' : undefined} data-testid={`drawer-${n.id}`}>
+                <span className="md-ic" aria-hidden="true">{n.icon}</span><span className="md-t">{n.label}</span>{b ? <span className="md-n">{b}</span> : null}
+              </div>
+            );
+          })}
+          <div className="md-foot">Local-only analysis. Evidence never leaves this browser unless you choose the AI or screenshot options.</div>
+        </nav>
+      </div>
       {s.toast && <div className="toast" role="status">{s.toast}</div>}
     </div>
   );
