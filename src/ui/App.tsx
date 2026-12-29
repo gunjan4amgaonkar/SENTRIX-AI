@@ -3,7 +3,6 @@ import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileTex
 import { getDb, actions, useStore, syncRouteFromHash } from './store';
 import type { Route } from './store';
 import { Dashboard } from './Dashboard';
-import { Home } from './Home';
 import { Analyze } from './Analyze';
 import { Network } from './Network';
 import { Incidents } from './Incidents';
@@ -22,7 +21,7 @@ const NAV: { id: Route; label: string; icon: React.ReactNode }[] = [
 const TITLES: Record<Route, string> = { home: 'SENTINEL', dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', emergency: 'I Already Paid', settings: 'Settings' };
 // Mobile only: there is no bottom bar. EVERY feature (with its real name) is in the left menu behind the hamburger button.
 const DESKTOP_MQ = '(min-width: 861px)';
-const DRAWER_NAV: { id: Route; label: string; icon: React.ReactNode }[] = [{ id: 'home', label: 'Home', icon: <LuHouse size={18} /> }, ...NAV.map(n => ({ ...n, icon: n.icon }))];
+const DRAWER_NAV: { id: Route; label: string; icon: React.ReactNode }[] = [{ id: 'home', label: 'Home', icon: <LuHouse size={18} /> }, ...NAV.filter(n => n.id !== 'dashboard').map(n => ({ ...n, icon: n.icon }))];
 
 export function App() {
   const s = useStore(); const isInstalled = useInstalled(); const theme = useTheme();
@@ -112,7 +111,7 @@ export function App() {
           {!isInstalled && <button type="button" className="hbtn" data-testid="install-btn" onClick={() => { void installApp(); }} title="Install SENTINEL AI as an app"><LuDownload size={15} /><span className="hbtn-t">Install</span></button>}
           <button type="button" className="hbtn ghost" data-testid="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Light theme' : 'Dark theme'}>{theme === 'dark' ? <LuSun size={16} /> : <LuMoon size={16} />}</button></header>
         <main className="scroll" id="main">
-          {/* Phones: Home shows the live dashboard (counts and bars); the Dashboard menu item opens the feature cards. Laptops are unchanged. */}{s.route === 'home' && <Dashboard />}{s.route === 'dashboard' && (desktopNav ? <Dashboard /> : <Home />)}{s.route === 'analyze' && <Analyze />}{s.route === 'network' && <Network />}{s.route === 'incidents' && <Incidents />}
+          {/* Phones: Home shows the live dashboard (counts and bars); the Dashboard menu item opens the feature cards. Laptops are unchanged. */}{s.route === 'home' && <Dashboard />}{s.route === 'dashboard' && <Dashboard />}{s.route === 'analyze' && <Analyze />}{s.route === 'network' && <Network />}{s.route === 'incidents' && <Incidents />}
           {s.route === 'history' && <History />}{s.route === 'reports' && <Reports />}{s.route === 'emergency' && <Emergency />}{s.route === 'settings' && <Settings />}
         </main>
       </div>
