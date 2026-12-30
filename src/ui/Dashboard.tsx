@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 import { LuActivity, LuShieldAlert, LuFingerprint, LuNetwork, LuPlay, LuDatabase, LuTarget, LuCalendar } from 'react-icons/lu';
 import samples from '../../shared/samples.json';
 import { computeClusters, investigatorLeads } from '../engine';
@@ -61,7 +61,7 @@ export function Dashboard() {
           <div className="tag" style={{ marginBottom: 6 }}>Incidents by scam category</div>
           <svg viewBox={`0 0 560 ${cats.length * 26 + 4}`} width="100%" role="img" aria-label="Incidents by category">
             {cats.map(([c, n], i) => <g key={c} transform={`translate(0,${i * 26})`}><text x="0" y="16" fill="#aebbe0" fontSize="12">{catLabel(c).replace(' / Digital Arrest', '')}</text><rect className="grow-x" style={{ animationDelay: `${600 + i * 70}ms` }} x="230" y="5" width={Math.max(6, (n / maxC) * 290)} height="14" rx="3" fill="url(#bg1)" /><text className="fade-in" style={{ animationDelay: `${1000 + i * 70}ms` }} x={238 + (n / maxC) * 290} y="17" fill="#e7edff" fontSize="12" fontFamily="var(--mono)">{n}</text></g>)}
-            <defs><linearGradient id="bg1"><stop offset="0" stopColor="#4c8dff" /><stop offset="1" stopColor="#22d3ee" /></linearGradient></defs>
+            <defs><linearGradient id="bg1"><stop offset="0" stopColor="#818CF8" /><stop offset="1" stopColor="#22D3EE" /></linearGradient></defs>
           </svg>
         </Card>
         <Card title="Top investigator leads" icon={<LuTarget size={16} />} right={<Synthetic />} cls="rise" delay={500}>

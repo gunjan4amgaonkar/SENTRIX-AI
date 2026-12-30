@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { LuPhone, LuMail, LuLandmark, LuCreditCard, LuHash, LuGlobe, LuLink, LuServer, LuBuilding2, LuWaypoints, LuFileText, LuShieldAlert } from 'react-icons/lu';
 import type { Dna, EntityType, Severity } from '../engine';
 import { KB } from '../engine';
 
-export const SEV_COLOR: Record<Severity, string> = { HIGH: '#e5606e', MEDIUM: '#f2b33d', LOW: '#34d399' };
+export const SEV_COLOR: Record<Severity, string> = { HIGH: '#F87171', MEDIUM: '#FBBF24', LOW: '#34D399' };
 export const TYPE_COLOR: Record<EntityType | 'incident' | 'evidence', string> = {
   phone: '#4c8dff', email: '#6aa8ff', upi: '#34d399', bank_account: '#2fbf9b', ifsc: '#5fd6b5', domain: '#e5606e', url: '#f0828d', short_url: '#f2a05a', ip: '#ff7a59', org: '#9b8cff', incident: '#22d3ee', evidence: '#ffffff',
 };
@@ -35,7 +35,7 @@ export function Gauge({ score, severity }: { score: number; severity: Severity }
   return (
     <div className="gauge" role="img" aria-label={`Risk score ${score} out of 100, ${severity}`}>
       <svg viewBox="0 0 250 135">
-        {seg(0, 30, '#34d399')}{seg(30, 60, '#f2b33d')}{seg(60, 100, '#e5606e')}
+        {seg(0, 30, '#34D399')}{seg(30, 60, '#FBBF24')}{seg(60, 100, '#F87171')}
         <path d={`M25 118 A${R} ${R} 0 0 1 225 118`} stroke={col} strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={`${(C * score) / 100} ${C}`} style={{ transition: 'stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)', filter: `drop-shadow(0 0 8px ${col}88)` }} />
         <circle cx={tx} cy={ty} r="5.5" fill="#050a16" stroke={col} strokeWidth="2.5" />
         {[30, 60].map(t => { const [x, y] = pt(t); const [x2, y2] = [125 + (R + 12) * Math.cos(Math.PI * (1 - t / 100)), 118 - (R + 12) * Math.sin(Math.PI * (1 - t / 100))]; return <g key={t}><line x1={x} y1={y} x2={x2} y2={y2} stroke="#5d6b8f" /><text x={x2} y={y2 - 3} fill="#5d6b8f" fontSize="9" textAnchor="middle">{t}</text></g>; })}
