@@ -21,29 +21,24 @@ let step = 0; const ok = m => console.log(`  ✓ ${++step}. ${m}`);
 const sample = id => JSON.parse(fs.readFileSync('shared/samples.json', 'utf8')).find(s => s.id === id).text;
 const navTo = async (id) => {
   await page.click(`[data-testid="nav-${id}"]`);
-  await page.waitForSelector(`[data-testid="nav-${id}"].peek`);
-  await page.click(`[data-testid="nav-${id}"]`);
 };
 
 await page.goto(base); await page.waitForSelector('[data-testid="run-demo"]');
 await page.waitForFunction(() => document.querySelector('[data-testid="kpi-reports-in-case-db"]')?.textContent === '12', null, { timeout: 4000 }); ok('dashboard loads; numbers count up to the synthetic case-DB totals (12 reports) on open'); await shot('01-dashboard-empty');
 
-// --- desktop two-click sidebar navigation ------------------------------------------------------
+// --- desktop sidebar: every feature name is visible next to its icon; one click opens the page ---------------------------------------------
 const railW = await page.locator('.side').evaluate(el => el.getBoundingClientRect().width);
-assert.equal(Math.round(railW), 64);
+assert.ok(railW > 200, 'sidebar is wide enough to show names');
+const labels = await page.locator('.nav .nav-label').evaluateAll(els => els.map(e => ({ t: e.textContent.trim(), w: e.getBoundingClientRect().width, o: getComputedStyle(e).opacity })));
+assert.deepEqual(labels.map(l => l.t), ['Dashboard', 'Analyze Evidence', 'Scam DNA Network', 'Incident Intelligence', 'Evidence History', 'Reports', 'I Already Paid', 'Settings']);
+for (const l of labels) assert.ok(l.w > 40 && l.o === '1', 'label visible: ' + l.t);
 await page.click('[data-testid="nav-network"]');
-await page.waitForSelector('[data-testid="nav-network"].peek');
-assert.equal((await page.textContent('.top h1')).trim(), 'Dashboard');
-assert.equal(await page.getAttribute('[data-testid="nav-network"]', 'aria-expanded'), 'true');
-await page.click('[data-testid="nav-analyze"]');
-await page.waitForSelector('[data-testid="nav-analyze"].peek');
-assert.equal(await page.locator('[data-testid="nav-network"].peek').count(), 0);
-assert.equal((await page.textContent('.top h1')).trim(), 'Dashboard');
+assert.equal((await page.textContent('.top h1')).trim(), 'Scam DNA Network');
 await page.click('[data-testid="nav-analyze"]');
 assert.equal((await page.textContent('.top h1')).trim(), 'Analyze Evidence');
 await navTo('dashboard');
 await page.waitForTimeout(300);
-assert.equal(Math.round(await page.locator('.side').evaluate(el => el.getBoundingClientRect().width)), 64);
+assert.ok((await page.locator('.side').evaluate(el => el.getBoundingClientRect().width)) > 200);
 ok('desktop sidebar two-click reveal/switch/navigate works without overlapping or sticking');
 
 // --- live demo -------------------------------------------------------------------------------
@@ -161,13 +156,13 @@ await navTo('settings'); await page.waitForTimeout(500); assert.match(await page
   const mshot = async n => { if (shots) await m.screenshot({ path: `${shots}/mobile-${n}.png` }); };
   const overflow = async tag => { const o = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); assert.ok(o <= 1, `${tag}: page scrolls sideways by ${o}px`); };
   const via = async id => { await m.click('[data-testid="menu-btn"]'); await m.waitForFunction(() => document.querySelector('[data-testid="drawer"]').classList.contains('open')); await m.waitForTimeout(300); await m.click(`[data-testid="drawer-${id}"]`); await m.waitForFunction(() => !document.querySelector('[data-testid="drawer"]').classList.contains('open')); await m.waitForTimeout(150); };
-  assert.equal(await m.textContent('.top h1'), 'SENTINEL'); await overflow('home'); await mshot('home');
+  assert.equal(await m.textContent('.top h1'), 'Dashboard'); await overflow('home'); await mshot('home');
   assert.equal(await m.locator('.mbar, .msheet').count(), 0, 'no bottom bar on phones'); assert.ok(await m.locator('[data-testid="menu-btn"]').isVisible(), 'menu button visible');
   const hdr = await m.evaluate(() => { const t = document.querySelector('.top'); const r = t.getBoundingClientRect(); return [...t.children].filter(c => getComputedStyle(c).display !== 'none').every(c => c.getBoundingClientRect().right <= r.right + 1); });
   assert.ok(hdr, 'header items fit on one row');
   // Home = live dashboard (counts and bars). No separate Dashboard item and no feature cards.
   assert.ok(await m.locator('.kpi').count() >= 4, 'Home shows the dashboard counts'); assert.equal(await m.locator('[data-testid="home-tile-network"]').count(), 0, 'cards are not on Home');
-  for (const id of ['analyze', 'network', 'history', 'incidents', 'reports', 'settings']) { await via(id); await m.waitForFunction(i => location.hash === '#/' + i, id); await m.waitForTimeout(250); await overflow(id); await mshot(id); }
+  for (const id of ['analyze', 'network', 'history', 'incidents', 'reports', 'settings']) { await via(id); await m.waitForFunction(i => location.hash === '#/' + i, id); await m.waitForTimeout(250); await overflow(id); await mshot(id); assert.equal(await m.textContent('.top h1'), {analyze:'Analyze Evidence',network:'Scam DNA Network',history:'Evidence History',incidents:'Incident Intelligence',reports:'Reports',settings:'Settings'}[id], 'header shows the page name'); }
   await via('analyze'); await m.waitForSelector('[data-testid="evidence-input"]'); await overflow('analyze'); await mshot('analyze');
   await via('emergency'); await m.waitForFunction(() => location.hash === '#/emergency'); await overflow('emergency'); await mshot('emergency');
   await via('emergency'); await m.waitForFunction(() => location.hash === '#/emergency');
@@ -175,7 +170,7 @@ await navTo('settings'); await page.waitForTimeout(500); assert.match(await page
   // left menu: every feature with its real name, one tap away from any screen
   await m.click('[data-testid="menu-btn"]'); await m.waitForFunction(() => document.querySelector('[data-testid="drawer"]').classList.contains('open')); await m.waitForTimeout(350);
   const names = await m.locator('.md-item .md-t').allTextContents();
-  assert.deepEqual(names, ['Home', 'Analyze Evidence', 'Scam DNA Network', 'Incident Intelligence', 'Evidence History', 'Reports', 'I Already Paid', 'Settings'], 'drawer lists every feature by its real name');
+  assert.deepEqual(names, ['Dashboard', 'Analyze Evidence', 'Scam DNA Network', 'Incident Intelligence', 'Evidence History', 'Reports', 'I Already Paid', 'Settings'], 'drawer lists every feature by its real name');
   for (const b of await m.locator('.md-item').all()) assert.ok(await b.isVisible(), 'drawer item visible');
   await overflow('drawer'); await mshot('drawer');
   await m.click('[data-testid="drawer-network"]'); await m.waitForFunction(() => location.hash === '#/network'); await m.waitForTimeout(350);

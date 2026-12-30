@@ -608,3 +608,19 @@ html[data-theme="light"] .md-item.on .md-ic { background: rgba(255, 255, 255, .2
 html[data-theme="light"] .md-close { color: #46557a; border-color: var(--line2); } html[data-theme="light"] .mdrawer-bg { background: rgba(30, 40, 80, .38); }
 /* narrow phones: keep the page title readable next to the menu button (Install becomes an icon) */
 @media (max-width: 430px) { .top .hbtn .hbtn-t { display: none; } .top .hbtn { padding: 8px 10px; } .top .pill { padding-left: 8px; padding-right: 8px; } }
+
+/* >>> SENTINEL-LABELLED-SIDEBAR >>> */
+/* Laptops: the sidebar always shows each feature's name in front of its icon. */
+@media (min-width: 861px) {
+  .side, .side.expanded { flex: 0 0 248px; width: 248px; padding: 16px 12px; box-shadow: none; }
+  .side .brand { justify-content: flex-start !important; gap: 10px; padding: 4px 4px 16px; }
+  .side .brand > div:not(.brand-mark) { display: block; line-height: 1.15; }
+  .side .brand b { display: block; font-size: 15px; letter-spacing: .02em; }
+  .side .brand small { display: block; font-size: 9.5px; letter-spacing: .12em; color: var(--muted); }
+  .side-foot { display: block; }
+  .nav { align-items: stretch; gap: 6px; }
+  .nav button, .nav button.peek { width: 100%; height: 46px; padding: 0 12px 0 2px; }
+  .nav .nav-label, .nav button.peek .nav-label { opacity: 1; max-width: none; transform: none; flex: 1; text-align: left; font-size: 14px; pointer-events: auto; transition: none; }
+  .nav .badge { position: static; transform: none; margin-left: auto; left: auto; top: auto; }
+}
+/* <<< SENTINEL-LABELLED-SIDEBAR <<< */

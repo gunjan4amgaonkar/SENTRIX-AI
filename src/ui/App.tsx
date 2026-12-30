@@ -18,10 +18,10 @@ const NAV: { id: Route; label: string; icon: React.ReactNode }[] = [
   { id: 'network', label: 'Scam DNA Network', icon: <LuNetwork size={17} /> }, { id: 'incidents', label: 'Incident Intelligence', icon: <LuDatabase size={17} /> },
   { id: 'history', label: 'Evidence History', icon: <LuHistory size={17} /> }, { id: 'reports', label: 'Reports', icon: <LuFileText size={17} /> }, { id: 'emergency', label: 'I Already Paid', icon: <LuSiren size={17} /> }, { id: 'settings', label: 'Settings', icon: <LuSettings size={17} /> },
 ];
-const TITLES: Record<Route, string> = { home: 'SENTINEL', dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', emergency: 'I Already Paid', settings: 'Settings' };
+const TITLES: Record<Route, string> = { home: 'Dashboard', dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', emergency: 'I Already Paid', settings: 'Settings' };
 // Mobile only: there is no bottom bar. EVERY feature (with its real name) is in the left menu behind the hamburger button.
 const DESKTOP_MQ = '(min-width: 861px)';
-const DRAWER_NAV: { id: Route; label: string; icon: React.ReactNode }[] = [{ id: 'home', label: 'Home', icon: <LuHouse size={18} /> }, ...NAV.filter(n => n.id !== 'dashboard').map(n => ({ ...n, icon: n.icon }))];
+const DRAWER_NAV: { id: Route; label: string; icon: React.ReactNode }[] = [{ id: 'home', label: 'Dashboard', icon: <LuLayoutDashboard size={18} /> }, ...NAV.filter(n => n.id !== 'dashboard').map(n => ({ ...n, icon: n.icon }))];
 
 export function App() {
   const s = useStore(); const isInstalled = useInstalled(); const theme = useTheme();
@@ -71,19 +71,8 @@ export function App() {
     };
   }, [peeked]);
 
-  const onNavClick = (id: Route) => {
-    if (!window.matchMedia(DESKTOP_MQ).matches) {
-      setPeeked(null);
-      actions.go(id);
-      return;
-    }
-    if (peeked !== id) {
-      setPeeked(id);
-      return;
-    }
-    setPeeked(null);
-    actions.go(id);
-  };
+  // Laptops show every feature name next to its icon, so one click goes straight to the page.
+  const onNavClick = (id: Route) => { setPeeked(null); actions.go(id); };
 
   const badge = (id: Route) => id === 'history' ? s.history.length || '' : id === 'incidents' ? getDb().length : '';
   return (
