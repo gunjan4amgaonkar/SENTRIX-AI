@@ -30,7 +30,7 @@ await page.waitForFunction(() => document.querySelector('[data-testid="kpi-repor
 const railW = await page.locator('.side').evaluate(el => el.getBoundingClientRect().width);
 assert.ok(railW > 200, 'sidebar is wide enough to show names');
 const labels = await page.locator('.nav .nav-label').evaluateAll(els => els.map(e => ({ t: e.textContent.trim(), w: e.getBoundingClientRect().width, o: getComputedStyle(e).opacity })));
-assert.deepEqual(labels.map(l => l.t), ['Dashboard', 'Analyze Evidence', 'Scam DNA Network', 'Incident Intelligence', 'Evidence History', 'Reports', 'I Already Paid', 'Settings']);
+assert.deepEqual(labels.map(l => l.t), ['Dashboard', 'Analyze Evidence', 'Scam DNA Network', 'Incident Intelligence', 'Evidence History', 'Reports', 'Ask SENTINEL', 'I Already Paid', 'Settings']);
 for (const l of labels) assert.ok(l.w > 40 && l.o === '1', 'label visible: ' + l.t);
 await page.click('[data-testid="nav-network"]');
 assert.equal((await page.textContent('.top h1')).trim(), 'Scam DNA Network');
@@ -142,6 +142,17 @@ await page.reload(); assert.equal(await page.evaluate(() => document.documentEle
 // --- share target: /?text=... opens the app and analyzes the shared message straight away ----------------------------------------------
 { const sp = await ctx.newPage(); await sp.goto(base + '/?title=Alert&text=' + encodeURIComponent('SBI KYC expired! Pay Rs 10 now to keep account active: hxxp://sbi-kyc-update[.]in/pay or send to kyc.sbi@okaxis. Call +91 90000 11001 immediately.'));
   await sp.waitForSelector('[data-testid="results"]', { timeout: 15000 }); assert.equal(new URL(sp.url()).search, ''); assert.match(await sp.textContent('[data-testid="results"]'), /HIGH|MEDIUM/); ok('share target: shared text analyzed on open, URL cleaned'); await sp.close(); }
+// --- official reporting + Ask SENTINEL ------------------------------------------------------------------------------------------------------
+await navTo('analyze'); await page.click('[data-testid="samples"] button:nth-child(2)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]');
+await page.click('[data-testid="report-officially"]'); await page.waitForSelector('[data-testid="report-sheet"]');
+{ const rt = await page.textContent('[data-testid="report-text"]'); assert.match(rt, /Suspected fraud communication/); assert.match(rt, /Type of scam:/); assert.ok(!/https?:\/\//i.test(rt), 'report text has no clickable links'); }
+assert.equal(await page.locator('[data-testid="open-chakshu"]').count(), 1); assert.equal(await page.locator('[data-testid="open-cybercrime"]').count(), 1);
+await page.keyboard.press('Escape'); assert.equal(await page.locator('[data-testid="report-sheet"]').count(), 0);
+await navTo('ask'); await page.fill('[data-testid="ask-input"]', 'someone on video call says I am under digital arrest'); await page.click('[data-testid="ask-btn"]');
+assert.match(await page.textContent('[data-testid="ask-answer"]'), /no such thing as a "digital arrest"/); assert.match(await page.textContent('[data-testid="ask-source"]'), /Source:/);
+await page.fill('[data-testid="ask-input"]', 'what is the weather on mars'); await page.click('[data-testid="ask-btn"]'); assert.match(await page.textContent('[data-testid="ask-answer"]'), /not sure/);
+await page.fill('[data-testid="ask-input"]', 'I lost money in upi fraud'); await page.click('[data-testid="ask-btn"]'); assert.match(await page.textContent('[data-testid="ask-answer"]'), /Call 1930 right now/);
+ok('Report officially sheet (copy-ready, no live links) + Ask SENTINEL answers from the fixed guidance and admits when it is not sure');
 // --- "I already paid" emergency mode -------------------------------------------------------------------------------------------------
 await navTo('analyze'); await page.click('[data-testid="samples"] button:nth-child(2)'); await page.click('[data-testid="analyze-btn"]'); await page.waitForSelector('[data-testid="results"]');
 await page.click('[data-testid="already-paid"]'); await page.waitForSelector('[data-testid="emergency"]');
@@ -162,7 +173,7 @@ await navTo('settings'); await page.waitForTimeout(500); assert.match(await page
   assert.ok(hdr, 'header items fit on one row');
   // Home = live dashboard (counts and bars). No separate Dashboard item and no feature cards.
   assert.ok(await m.locator('.kpi').count() >= 4, 'Home shows the dashboard counts'); assert.equal(await m.locator('[data-testid="home-tile-network"]').count(), 0, 'cards are not on Home');
-  for (const id of ['analyze', 'network', 'history', 'incidents', 'reports', 'settings']) { await via(id); await m.waitForFunction(i => location.hash === '#/' + i, id); await m.waitForTimeout(250); await overflow(id); await mshot(id); assert.equal(await m.textContent('.top h1'), {analyze:'Analyze Evidence',network:'Scam DNA Network',history:'Evidence History',incidents:'Incident Intelligence',reports:'Reports',settings:'Settings'}[id], 'header shows the page name'); }
+  for (const id of ['analyze', 'network', 'history', 'incidents', 'reports', 'ask', 'settings']) { await via(id); await m.waitForFunction(i => location.hash === '#/' + i, id); await m.waitForTimeout(250); await overflow(id); await mshot(id); assert.equal(await m.textContent('.top h1'), {analyze:'Analyze Evidence',network:'Scam DNA Network',history:'Evidence History',incidents:'Incident Intelligence',reports:'Reports',ask:'Ask SENTINEL',settings:'Settings'}[id], 'header shows the page name'); }
   await via('analyze'); await m.waitForSelector('[data-testid="evidence-input"]'); await overflow('analyze'); await mshot('analyze');
   await via('emergency'); await m.waitForFunction(() => location.hash === '#/emergency'); await overflow('emergency'); await mshot('emergency');
   await via('emergency'); await m.waitForFunction(() => location.hash === '#/emergency');
@@ -170,7 +181,7 @@ await navTo('settings'); await page.waitForTimeout(500); assert.match(await page
   // left menu: every feature with its real name, one tap away from any screen
   await m.click('[data-testid="menu-btn"]'); await m.waitForFunction(() => document.querySelector('[data-testid="drawer"]').classList.contains('open')); await m.waitForTimeout(350);
   const names = await m.locator('.md-item .md-t').allTextContents();
-  assert.deepEqual(names, ['Dashboard', 'Analyze Evidence', 'Scam DNA Network', 'Incident Intelligence', 'Evidence History', 'Reports', 'I Already Paid', 'Settings'], 'drawer lists every feature by its real name');
+  assert.deepEqual(names, ['Dashboard', 'Analyze Evidence', 'Scam DNA Network', 'Incident Intelligence', 'Evidence History', 'Reports', 'Ask SENTINEL', 'I Already Paid', 'Settings'], 'drawer lists every feature by its real name');
   for (const b of await m.locator('.md-item').all()) assert.ok(await b.isVisible(), 'drawer item visible');
   await overflow('drawer'); await mshot('drawer');
   await m.click('[data-testid="drawer-network"]'); await m.waitForFunction(() => location.hash === '#/network'); await m.waitForTimeout(350);

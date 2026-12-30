@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { LuTriangleAlert, LuFingerprint, LuNetwork, LuSearch, LuListChecks, LuBrain, LuDatabase, LuDownload, LuFileJson, LuCopy, LuPlus, LuCircleCheck, LuShieldCheck, LuScale, LuUsers, LuCpu, LuInfo, LuCircleAlert, LuRefreshCw } from 'react-icons/lu';
 import { buildGraph, defang, TYPE_LABEL, KB } from '../engine';
 import type { AnalysisResult, Entity, EntityClass } from '../engine';
+import { ReportOfficially } from './Official';
 import { Card, Gauge, Sev, Bar, DnaStrand, TypeIcon, Synthetic, CLASS_LABEL, TYPE_COLOR, catLabel, confTone, fmtDate } from './kit';
 import { NetworkGraph } from './NetworkGraph';
 import { actions, getDb, useStore } from './store';
@@ -179,6 +180,7 @@ export function Results({ a }: { a: AnalysisResult }) {
             <div className="row wrap-r" style={{ marginTop: 14 }}>
               <button className="btn primary" onClick={() => downloadReport(a, s.llm[a.id] && !('error' in s.llm[a.id]) ? (s.llm[a.id] as any) : null).catch(e => actions.toast('PDF failed: ' + e))} data-testid="export-pdf"><LuDownload size={15} /> Export PDF report</button>
               <button className="btn danger" onClick={() => actions.open(a.id, 'emergency')} data-testid="already-paid"><LuSiren size={15} /> I already paid</button>
+              <ReportOfficially a={a} />
               <button className="btn" disabled={added} onClick={() => { const err = actions.addToCaseDb(a); actions.toast(err ?? 'Added to case database as an analyst record — future submissions will match against it.'); }} data-testid="add-case"><LuPlus size={15} /> {added ? 'In case database' : 'Add to case database'}</button>
               <button className="btn" onClick={() => downloadBlob(JSON.stringify({ ...a, extraction: undefined }, null, 2), `${a.id}.json`, 'application/json')}><LuFileJson size={15} /> JSON</button>
               <button className="btn ghost" onClick={() => { navigator.clipboard?.writeText(summary()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {}); }}>{copied ? <LuCircleCheck size={15} /> : <LuCopy size={15} />} {copied ? 'Copied' : 'Copy summary'}</button>

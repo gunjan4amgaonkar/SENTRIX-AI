@@ -341,3 +341,15 @@ html[data-theme="light"] .side-foot b { color: var(--sx-text); }
 .top .hbtn .hbtn-t, .hbtn-t { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; border-radius: 0 !important; }
 html[data-theme="light"] .chip-btn.on { color: #0F1B2D !important; background: linear-gradient(135deg, rgba(8, 145, 178, .18), rgba(79, 70, 229, .2)) !important; border-color: rgba(8, 145, 178, .6) !important; }
 html[data-theme="light"] .chip-btn { color: var(--sx-text-2) !important; background: #fff !important; }
+
+/* ---- Official reporting sheet ("Report officially") ---- */
+.ro-bg { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(3, 8, 18, .66); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.ro-sheet { width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 18px; border-radius: var(--sx-r-lg); background: var(--sx-card); border: 1px solid var(--sx-border-2); box-shadow: 0 30px 80px -24px #000; }
+.ro-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.ro-head b { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; }
+.ro-note { display: flex; gap: 10px; padding: 12px; border-radius: var(--sx-r-md); background: rgba(34, 211, 238, .07); border: 1px solid rgba(34, 211, 238, .25); font-size: 13px; color: var(--sx-text-2); }
+.ro-note svg { flex: none; margin-top: 2px; color: var(--sx-cyan); } .ro-note b { color: var(--sx-text); }
+.ro-pre { white-space: pre-wrap; word-break: break-word; margin: 0; padding: 12px; max-height: 220px; overflow: auto; font-size: 12.5px; border-radius: var(--sx-r-md); background: var(--sx-input); border: 1px solid var(--sx-border); }
+.ro-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 560px) { .ro-actions .btn { flex: 1 1 100%; justify-content: center; } }
+html[data-theme="light"] .ro-bg { background: rgba(30, 40, 80, .4); }

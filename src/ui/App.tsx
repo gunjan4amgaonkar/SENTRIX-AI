@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield, LuSiren, LuHouse, LuDownload, LuSun, LuMoon, LuMenu, LuX } from 'react-icons/lu';
+import { LuLayoutDashboard, LuRadar, LuNetwork, LuDatabase, LuHistory, LuFileText, LuSettings, LuShield, LuSiren, LuHouse, LuDownload, LuSun, LuMoon, LuMenu, LuX, LuMessageCircleQuestion } from 'react-icons/lu';
 import { getDb, actions, useStore, syncRouteFromHash } from './store';
 import type { Route } from './store';
 import { Dashboard } from './Dashboard';
+import { Ask } from './Ask';
 import { Analyze } from './Analyze';
 import { Network } from './Network';
 import { Incidents } from './Incidents';
@@ -16,9 +17,9 @@ import { toggleTheme, useTheme } from '../theme';
 const NAV: { id: Route; label: string; icon: React.ReactNode }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: <LuLayoutDashboard size={17} /> }, { id: 'analyze', label: 'Analyze Evidence', icon: <LuRadar size={17} /> },
   { id: 'network', label: 'Scam DNA Network', icon: <LuNetwork size={17} /> }, { id: 'incidents', label: 'Incident Intelligence', icon: <LuDatabase size={17} /> },
-  { id: 'history', label: 'Evidence History', icon: <LuHistory size={17} /> }, { id: 'reports', label: 'Reports', icon: <LuFileText size={17} /> }, { id: 'emergency', label: 'I Already Paid', icon: <LuSiren size={17} /> }, { id: 'settings', label: 'Settings', icon: <LuSettings size={17} /> },
+  { id: 'history', label: 'Evidence History', icon: <LuHistory size={17} /> }, { id: 'reports', label: 'Reports', icon: <LuFileText size={17} /> }, { id: 'ask', label: 'Ask SENTINEL', icon: <LuMessageCircleQuestion size={17} /> }, { id: 'emergency', label: 'I Already Paid', icon: <LuSiren size={17} /> }, { id: 'settings', label: 'Settings', icon: <LuSettings size={17} /> },
 ];
-const TITLES: Record<Route, string> = { home: 'Dashboard', dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', emergency: 'I Already Paid', settings: 'Settings' };
+const TITLES: Record<Route, string> = { home: 'Dashboard', dashboard: 'Dashboard', analyze: 'Analyze Evidence', network: 'Scam DNA Network', incidents: 'Incident Intelligence', history: 'Evidence History', reports: 'Reports', ask: 'Ask SENTINEL', emergency: 'I Already Paid', settings: 'Settings' };
 // Mobile only: there is no bottom bar. EVERY feature (with its real name) is in the left menu behind the hamburger button.
 const DESKTOP_MQ = '(min-width: 861px)';
 const DRAWER_NAV: { id: Route; label: string; icon: React.ReactNode }[] = [{ id: 'home', label: 'Dashboard', icon: <LuLayoutDashboard size={18} /> }, ...NAV.filter(n => n.id !== 'dashboard').map(n => ({ ...n, icon: n.icon }))];
@@ -100,7 +101,7 @@ export function App() {
           {!isInstalled && <button type="button" className="hbtn" data-testid="install-btn" onClick={() => { void installApp(); }} title="Install SENTINEL AI as an app"><LuDownload size={15} /><span className="hbtn-t">Install</span></button>}
           <button type="button" className="hbtn ghost" data-testid="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title={theme === 'dark' ? 'Light theme' : 'Dark theme'}>{theme === 'dark' ? <LuSun size={16} /> : <LuMoon size={16} />}</button></header>
         <main className="scroll" id="main">
-          {/* Phones: Home shows the live dashboard (counts and bars); the Dashboard menu item opens the feature cards. Laptops are unchanged. */}{s.route === 'home' && <Dashboard />}{s.route === 'dashboard' && <Dashboard />}{s.route === 'analyze' && <Analyze />}{s.route === 'network' && <Network />}{s.route === 'incidents' && <Incidents />}
+          {/* Phones: Home shows the live dashboard (counts and bars); the Dashboard menu item opens the feature cards. Laptops are unchanged. */}{s.route === 'home' && <Dashboard />}{s.route === 'dashboard' && <Dashboard />}{s.route === 'analyze' && <Analyze />}{s.route === 'ask' && <Ask />}{s.route === 'network' && <Network />}{s.route === 'incidents' && <Incidents />}
           {s.route === 'history' && <History />}{s.route === 'reports' && <Reports />}{s.route === 'emergency' && <Emergency />}{s.route === 'settings' && <Settings />}
         </main>
       </div>

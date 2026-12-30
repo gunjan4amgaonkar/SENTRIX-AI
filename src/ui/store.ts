@@ -6,7 +6,7 @@ import * as api from './api';
 import type { LlmResult, Health } from './api';
 
 export const SEED = seed as unknown as IncidentRecord[];
-export type Route = 'home' | 'dashboard' | 'analyze' | 'network' | 'incidents' | 'history' | 'reports' | 'emergency' | 'settings';
+export type Route = 'home' | 'dashboard' | 'analyze' | 'network' | 'incidents' | 'history' | 'reports' | 'ask' | 'emergency' | 'settings';
 export interface State {
   route: Route; history: AnalysisResult[]; analyst: IncidentRecord[]; currentId: string | null;
   health: Health | null; healthChecked: boolean; llm: Record<string, LlmResult | { error: string }>; toast: string | null;
@@ -16,7 +16,7 @@ const KEY = 'sentinel.v1';
 function load(): Partial<State> {
   try { const raw = localStorage.getItem(KEY); if (!raw) return {}; const o = JSON.parse(raw); return { history: o.history ?? [], analyst: o.analyst ?? [], llm: o.llm ?? {} }; } catch { return {}; }
 }
-const ROUTES = ['home', 'dashboard', 'analyze', 'network', 'incidents', 'history', 'reports', 'emergency', 'settings'];
+const ROUTES = ['home', 'dashboard', 'analyze', 'network', 'incidents', 'history', 'reports', 'ask', 'emergency', 'settings'];
 // Phones start on the simple Home screen; desktops start on the Dashboard.
 const startRoute = (): Route => { const h = location.hash.replace(/^#\//, ''); if (ROUTES.includes(h)) return h as Route; return typeof window !== 'undefined' && window.matchMedia('(max-width: 860px)').matches ? 'home' : 'dashboard'; };
 let state: State = { route: startRoute(), history: [], analyst: [], currentId: null, health: null, healthChecked: false, llm: {}, toast: null, draft: '', selectedIncident: null, autorun: false, ...load() };
